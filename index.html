@@ -1090,7 +1090,11 @@
       padding: 12px 14px;
       font-size: 0.85rem;
       color: #1e293b;
-      white-space: pre-line;
+      white-space: pre-wrap;
+      direction: rtl;
+      unicode-bidi: plaintext;
+      text-align: right;
+      line-height: 1.9;
       margin-bottom: 16px;
       max-height: 200px;
       overflow-y: auto;
@@ -4359,6 +4363,18 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
           <input type="text" id="patientName" placeholder="اكتب اسم المراجع الثلاثي هنا" required />
         </div>
         <div class="form-group">
+          <label for="patientGender">الجنس *</label>
+          <select id="patientGender" required>
+            <option value="">اختر الجنس</option>
+            <option value="ذكر">ذكر</option>
+            <option value="أنثى">أنثى</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="patientAge">العمر *</label>
+          <input type="number" id="patientAge" min="0" max="120" step="1" inputmode="numeric" placeholder="العمر بالسنوات" required />
+        </div>
+        <div class="form-group">
           <label for="branchSelect">الفرع الأقرب إليك</label>
           <select id="branchSelect">
             <option value="مختبر ابن النفيس - بعقوبة الجديدة (تقاطع نهر الحجية)">مختبر ابن النفيس — بعقوبة الجديدة</option>
@@ -4562,7 +4578,6 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
     <div class="calc-actions">
       <button type="button" class="smart-basket-toggle" id="smartBasketToggle">تفاصيل السلة</button>
       <button type="button" class="btn-clear" id="clearAllBtn">مسح الكل</button>
-      <a href="#home-visit" class="btn btn-white" style="padding: 8px 14px; font-size: 0.88rem;">📅 تحديد الموعد وإكمال البيانات</a>
       <button type="button" id="barSendWaBtn" class="btn btn-whatsapp" style="padding: 8px 16px; font-size: 0.88rem;">📲 إرسال للواتساب</button>
     </div>
   </div>
@@ -4877,6 +4892,10 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
     var notesEl = document.getElementById("patientNotes");
 
     var name = nameEl ? nameEl.value.trim() : "";
+    var genderEl = document.getElementById("patientGender");
+    var ageEl = document.getElementById("patientAge");
+    var gender = genderEl ? genderEl.value : "";
+    var age = ageEl ? ageEl.value.trim() : "";
     var branch = branchEl ? branchEl.value : "";
     var visitDate = dateEl ? dateEl.value : "";
     var visitTime = timeEl ? timeEl.value : "";
@@ -4890,6 +4909,8 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
     var chipItems = [];
     var lines = [];
     var total = 0;
+    var itemNo = 0;
+    var LRI = "\u2066", PDI = "\u2069";
 
     for (var i = 0; i < selectedPkgIds.length; i++) {
       var p = getPkgById(selectedPkgIds[i]);
@@ -4897,7 +4918,9 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
         var pCost = parsePriceNum(p.price);
         total += pCost;
         var label = "باقة: " + p.title + " (" + p.actualCount + " فحص) - " + p.price;
-        lines.push("• " + label);
+        itemNo++;
+        lines.push(itemNo + ") " + p.title + " — باقة (" + p.actualCount + " فحص)");
+        lines.push("   السعر: " + LRI + formatNum(pCost) + " د.ع" + PDI);
         chipItems.push({ type: "pkg", id: p.id, text: label });
       }
     }
@@ -4908,40 +4931,45 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
         total += t.price;
         var priceStr = t.price === 0 ? "مجاني" : formatNum(t.price) + " د.ع";
         var tLabel = "فحص: " + t.ar + " (" + t.en + ") - " + priceStr;
-        lines.push("• " + tLabel);
+        itemNo++;
+        lines.push(itemNo + ") " + t.ar);
+        if (t.en) lines.push("   الرمز: " + LRI + t.en + PDI);
+        lines.push("   السعر: " + (t.price === 0 ? "مجاني" : LRI + formatNum(t.price) + " د.ع" + PDI));
         chipItems.push({ type: "test", id: t.id, text: tLabel });
       }
     }
 
-    var serviceLabel = serviceType === "home" ? "سحب منزلي مجاني" : (serviceType === "lab" ? "زيارة إلى المختبر" : "لم يتم تحديد طريقة الخدمة");
-    var msg = "السلام عليكم مختبر ابن النفيس، أريد طلب الخدمة التالية: " + serviceLabel + "\n";
-    if (name) msg += "• الاسم: " + name + "\n";
-    if (branch) msg += "• الفرع: " + branch + "\n";
+    var serviceLabel = serviceType === "home" ? "سحب منزلي مجاني" : (serviceType === "lab" ? "زيارة المختبر" : "لم يتم تحديد طريقة الخدمة");
+    var msg = "السلام عليكم ورحمة الله وبركاته\n";
+    msg += "طلب حجز فحوصات — مختبر ابن النفيس\n";
+    msg += "━━━━━━━━━━━━━━━━━━\n";
+    msg += "بيانات المراجع:\n";
+    if (name) msg += "الاسم: " + name + "\n";
+    if (gender) msg += "الجنس: " + gender + "\n";
+    if (age !== "") msg += "العمر: " + age + " سنة\n";
+    if (branch) msg += "الفرع: " + branch + "\n";
+    msg += "طريقة الخدمة: " + serviceLabel + "\n";
     if (serviceType === "home") {
-      if (visitDate) msg += "• تاريخ السحب المطلوب: " + formatArabicDate(visitDate) + "\n";
-      if (visitTime) msg += "• الوقت المناسب: " + formatArabicTime(visitTime) + "\n";
-      if (address) msg += "• عنوان السحب: " + address + "\n";
-    } else if (serviceType === "lab") {
-      msg += "• طريقة الاستلام: المراجع سيزور المختبر بنفسه\n";
+      if (visitDate) msg += "تاريخ السحب: " + formatArabicDate(visitDate) + "\n";
+      if (visitTime) msg += "الوقت المناسب: " + formatArabicTime(visitTime) + "\n";
+      if (address) msg += "عنوان السحب: " + address + "\n";
     }
-    if (phone) msg += "• رقم الهاتف: " + phone + "\n";
+    if (phone) msg += "رقم الهاتف: " + LRI + phone + PDI + "\n";
 
     if (lines.length > 0) {
-      msg += "\nالباقات والفحوصات المختارة:\n" + lines.join("\n");
-      msg += "\nالمجموع التقديري: " + formatNum(total) + " د.ع";
+      msg += "\n━━━━━━━━━━━━━━━━━━\n";
+      msg += "الفحوصات والباقات المطلوبة:\n";
+      msg += lines.join("\n") + "\n";
+      msg += "━━━━━━━━━━━━━━━━━━\n";
+      msg += "المجموع الكلي: " + LRI + formatNum(total) + " د.ع" + PDI + "\n";
     }
 
-    if (unlisted) {
-      msg += "\n• فحوصات إضافية غير مدرجة: " + unlisted;
-    }
-
+    if (unlisted) msg += "\nفحوصات إضافية غير مدرجة:\n" + unlisted + "\n";
     if (attachedFiles.length > 0) {
-      msg += "\n• مرفق صورة ورقة الفحص / الراجيتة (" + attachedFiles.length + " صورة سيتم إرسالها الآن في المحادثة)";
+      msg += "\nالمرفقات: " + attachedFiles.length + " صورة لورقة الفحوصات.\n";
     }
-
-    if (notes) {
-      msg += "\n• ملاحظات: " + notes;
-    }
+    if (notes) msg += "\nملاحظات:\n" + notes + "\n";
+    msg += "\nشكراً لثقتكم بمختبر ابن النفيس.";
 
     return {
       text: msg,
@@ -4951,7 +4979,7 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
     };
   }
 
-  function updateServiceFields() {
+    function updateServiceFields() {
     var serviceEl = document.getElementById("serviceType");
     var homeOnly = serviceEl && serviceEl.value === "home";
     var dateEl = document.getElementById("visitDate");
@@ -4992,21 +5020,75 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
     return selectedTestIds.filter(function(tid){return covered[tid];});
   }
   function renderSmartBasket(built) {
-    var panel=document.getElementById("smartBasketPanel"); if(!panel)return;
-    var rows=[];
-    selectedPkgIds.forEach(function(id){var p=getPkgById(id);if(p)rows.push({kind:"pkg",id:id,name:p.title,price:p.price});});
-    var covered=getCoveredSelectedTests();
-    selectedTestIds.forEach(function(id){var t=getTestById(id);if(t)rows.push({kind:"test",id:id,name:t.ar+" ("+t.en+")",price:t.price===0?"مجاني":formatNum(t.price)+" د.ع",covered:covered.indexOf(id)>=0});});
-    var extras=document.getElementById("unlistedTestsInput"); if(extras&&extras.value.trim())rows.push({kind:"extra",name:"فحوصات مكتوبة: "+extras.value.trim(),price:"غير محسوبة"});
-    if(attachedFiles.length)rows.push({kind:"images",name:"صور مرفقة",price:attachedFiles.length+" صورة"});
-    var html='<h3>ملخص المختارات</h3>';
-    if(!rows.length){panel.innerHTML=html+'<p>السلة فارغة حالياً.</p>';return;}
-    rows.forEach(function(r){html+='<div class="smart-basket-row"><span>'+r.name+(r.covered?' <em>ضمن باقة مختارة</em>':'')+'</span><strong>'+r.price+'</strong>'+(r.kind==='pkg'?'<button class="remove-smart-item" data-smart-remove="pkg" data-smart-id="'+r.id+'">إزالة</button>':r.kind==='test'?'<button class="remove-smart-item" data-smart-remove="test" data-smart-id="'+r.id+'">إزالة</button>':'')+'</div>';});
-    var dup=rows.filter(function(r){return r.covered;}); html+='<div class="smart-basket-warning">'+(dup.length?' <strong>تنبيه التداخل:</strong> '+dup.length+' فحص فردي مختار أيضاً ضمن إحدى الباقات (معلّم أعلاه). لا تُحذف ولا تُخصم تلقائياً؛ اضغط إزالة بجانب الفحص إذا لا تريد طلبه منفرداً. ':'')+'الأسعار لا تُعدّل تلقائياً حتى لا نغيّر تسعيرة المختبر بدون تأكيد.</div>'; 
-    html+='<strong>المجموع التقديري: '+formatNum(built.total)+' د.ع</strong>'; panel.innerHTML=html;
+    var panel = document.getElementById("smartBasketPanel");
+    if (!panel) return;
+    panel.textContent = "";
+
+    var heading = document.createElement("h3");
+    heading.textContent = "ملخص المختارات";
+    panel.appendChild(heading);
+
+    var rows = [];
+    selectedPkgIds.forEach(function(id) {
+      var p = getPkgById(id);
+      if (p) rows.push({kind:"pkg", id:id, name:p.title, price:p.price});
+    });
+    var covered = getCoveredSelectedTests();
+    selectedTestIds.forEach(function(id) {
+      var t = getTestById(id);
+      if (t) rows.push({kind:"test", id:id, name:t.ar + (t.en ? " (" + t.en + ")" : ""), price:t.price === 0 ? "مجاني" : formatNum(t.price) + " د.ع", covered:covered.indexOf(id) >= 0});
+    });
+    var extras = document.getElementById("unlistedTestsInput");
+    if (extras && extras.value.trim()) rows.push({kind:"extra", name:"فحوصات مكتوبة: " + extras.value.trim(), price:"غير محسوبة"});
+    if (attachedFiles.length) rows.push({kind:"images", name:"صور مرفقة", price:attachedFiles.length + " صورة"});
+
+    if (!rows.length) {
+      var empty = document.createElement("p");
+      empty.textContent = "السلة فارغة حالياً.";
+      panel.appendChild(empty);
+      return;
+    }
+
+    rows.forEach(function(r) {
+      var row = document.createElement("div");
+      row.className = "smart-basket-row";
+      var name = document.createElement("span");
+      name.textContent = r.name;
+      if (r.covered) {
+        var badge = document.createElement("em");
+        badge.textContent = " ضمن باقة مختارة";
+        name.appendChild(badge);
+      }
+      var price = document.createElement("strong");
+      price.textContent = r.price;
+      row.appendChild(name);
+      row.appendChild(price);
+
+      if (r.kind === "pkg" || r.kind === "test") {
+        var remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-smart-item";
+        remove.setAttribute("data-smart-remove", r.kind);
+        remove.setAttribute("data-smart-id", String(r.id));
+        remove.textContent = "إزالة";
+        row.appendChild(remove);
+      }
+      panel.appendChild(row);
+    });
+
+    var dup = rows.filter(function(r) { return r.covered; });
+    var warning = document.createElement("div");
+    warning.className = "smart-basket-warning";
+    warning.textContent = (dup.length ? "تنبيه التداخل: " + dup.length + " فحص فردي مختار أيضاً ضمن إحدى الباقات (معلّم أعلاه). لا تُحذف ولا تُخصم تلقائياً؛ اضغط إزالة بجانب الفحص إذا لا تريد طلبه منفرداً. " : "") +
+      "الأسعار لا تُعدّل تلقائياً حتى لا نغيّر تسعيرة المختبر بدون تأكيد.";
+    panel.appendChild(warning);
+
+    var total = document.createElement("strong");
+    total.textContent = "المجموع التقديري: " + formatNum(built.total) + " د.ع";
+    panel.appendChild(total);
   }
 
-  function syncAllUI() {
+    function syncAllUI() {
     saveSelections();
     var built = buildWhatsAppMessage();
     var bar = document.getElementById("calcBar");
@@ -5061,14 +5143,22 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
   function openWhatsAppWithText(textMsg) {
     var url = "https://api.whatsapp.com/send?phone=" + PHONE_WA + "&text=" + encodeURIComponent(textMsg);
     var win = window.open(url, "_blank", "noopener");
+    // نسجل أن الطلب فُتح للواتساب (لا يمكن للموقع معرفة هل ضغط المستخدم إرسال داخل واتساب).
+    try { window.dispatchEvent(new CustomEvent("lab-order-whatsapp-opened", {detail:{fingerprint:textMsg}})); } catch(e) {}
     if (!win) {
       window.location.href = url;
     }
+    return !!win;
   }
 
   function handleSendOrder() {
     var nameEl = document.getElementById("patientName");
     if (!nameEl || !nameEl.value.trim()) { alert("يرجى كتابة اسم المراجع لإكمال الطلب."); if (nameEl) nameEl.focus(); return; }
+    var genderEl = document.getElementById("patientGender");
+    if (!genderEl || !genderEl.value) { alert("يرجى تحديد جنس المراجع."); if (genderEl) genderEl.focus(); return; }
+    var ageEl = document.getElementById("patientAge");
+    var ageValue = ageEl ? Number(ageEl.value) : NaN;
+    if (!ageEl || ageEl.value.trim() === "" || !Number.isInteger(ageValue) || ageValue < 0 || ageValue > 120) { alert("يرجى إدخال عمر صحيح للمراجع من 0 إلى 120 سنة."); if (ageEl) ageEl.focus(); return; }
     var serviceEl = document.getElementById("serviceType");
     if (!serviceEl || !serviceEl.value) { alert("يرجى اختيار طريقة الخدمة: سحب منزلي أو زيارة المختبر."); if (serviceEl) serviceEl.focus(); return; }
     var phoneEl = document.getElementById("patientPhone");
@@ -5091,6 +5181,12 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
     var unlistedEl = document.getElementById("unlistedTestsInput");
     if (built.count === 0 && !(unlistedEl && unlistedEl.value.trim()) && attachedFiles.length === 0) { alert("يرجى اختيار فحص أو باقة، أو كتابة الفحص المطلوب، أو إرفاق صورة ورقة الفحص."); return; }
     var statusEl = document.getElementById("statusNote");
+    var previousFingerprint = "";
+    try { previousFingerprint = localStorage.getItem("ibnAlnafis_last_handed_order") || ""; } catch(e) {}
+    if (previousFingerprint && previousFingerprint === built.text) {
+      alert("هذا الطلب تم تحويله إلى واتساب مسبقاً. إذا تريد ترسله من جديد، غيّر الفحوصات أو البيانات أولاً.");
+      return;
+    }
 
     // Try native file sharing first. If unavailable or rejected, clearly alert the user
     // before opening WhatsApp so they know the selected images did not travel with the text.
@@ -5106,7 +5202,8 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
         title: "طلب فحص مختبري - مختبر ابن النفيس",
         text: built.text
       }).then(function() {
-        if (statusEl) statusEl.textContent = "✓ تمت مشاركة الملفات. إذا اخترت واتساب من قائمة المشاركة، تأكد من ظهور الصور قبل الإرسال.";
+        try { window.dispatchEvent(new CustomEvent("lab-order-whatsapp-opened", {detail:{fingerprint:built.text}})); } catch(e) {}
+        if (statusEl) statusEl.textContent = "✓ تمت مشاركة الطلب والملفات. تأكد من اختيار واتساب وإكمال الإرسال.";
       }).catch(function() {
         notifyManualImageAttach();
         openWhatsAppWithText(built.text);
@@ -5266,7 +5363,7 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
     });
   }
 
-  var inputs = ["patientName", "branchSelect", "visitDate", "visitTime", "patientAddress", "patientPhone", "unlistedTestsInput", "patientNotes", "serviceType"];
+  var inputs = ["patientName", "patientGender", "patientAge", "branchSelect", "visitDate", "visitTime", "patientAddress", "patientPhone", "unlistedTestsInput", "patientNotes", "serviceType"];
   for (var k = 0; k < inputs.length; k++) {
     var el = document.getElementById(inputs[k]);
     if (el) {
@@ -6087,193 +6184,65 @@ apply();
 
 
 <style id="basket-keyboard-and-sent-state">
-  /* إبقاء السلة ثابتة أسفل الشاشة وإخفاؤها أثناء فتح الكيبورد حتى لا تصعد فوق لوحة المفاتيح */
-  .calc-bar {
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    transform: translateZ(0);
-    transition: opacity 0.15s ease, visibility 0.15s ease;
-  }
-
-  body.keyboard-open .calc-bar {
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-
-  /* تنسيق زر "تم الإرسال للمختبر" */
-  .btn-sent-lab {
-    display: none !important;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: linear-gradient(135deg, #0f766e 0%, #115e59 100%) !important;
-    color: #ffffff !important;
-    border: 1.5px solid #5eead4 !important;
-    border-radius: 13px !important;
-    font-weight: 900 !important;
-    cursor: default !important;
-    box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25) !important;
-    opacity: 0.96;
-  }
-
-  .btn-sent-lab.is-sent {
-    display: inline-flex !important;
-  }
-
-  .btn-whatsapp.is-hidden-after-send {
-    display: none !important;
-  }
-
-  #barSentLabBtn {
-    padding: 8px 14px !important;
-    font-size: 0.85rem !important;
-    border-radius: 10px !important;
-  }
-
-  @media (max-width: 600px) {
-    #barSentLabBtn {
-      min-height: 34px !important;
-      height: 34px !important;
-      padding: 4px 8px !important;
-      font-size: 0.72rem !important;
-    }
-  }
+.calc-bar{position:fixed!important;bottom:0!important;left:0!important;right:0!important;transform:translateZ(0);transition:opacity .15s ease,visibility .15s ease}
+body.keyboard-open .calc-bar{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.btn-sent-lab{display:none!important;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#0f766e,#115e59)!important;color:#fff!important;border:1.5px solid #5eead4!important;border-radius:13px!important;font-weight:900!important;cursor:default!important;min-height:46px;width:100%;padding:9px 12px!important}
+.btn-sent-lab.is-visible{display:inline-flex!important}
+.btn-confirm-sent{display:none;align-items:center;justify-content:center;width:100%;min-height:46px;padding:10px 12px;border:1.5px solid #86efac;border-radius:12px;background:#dcfce7;color:#14532d;font-weight:900;font-size:.9rem;cursor:pointer}
+.btn-confirm-sent.is-visible{display:inline-flex}
+.btn-sent-lab.is-visible{white-space:normal;text-align:center;line-height:1.45}
+@media(max-width:600px){.btn-confirm-sent,.btn-sent-lab{min-height:42px;font-size:.78rem}}
 </style>
-
 <script id="basket-keyboard-and-sent-script">
-(function () {
-  /* أولاً: منع صعود السلة فوق الكيبورد عند الكتابة */
-  var baseHeight = window.innerHeight;
-
-  function updateKeyboardState() {
-    var active = document.activeElement;
-    var isInputFocused = active && (
-      active.tagName === "INPUT" ||
-      active.tagName === "TEXTAREA" ||
-      active.tagName === "SELECT"
-    ) && active.type !== "file" && active.type !== "checkbox" && active.type !== "radio";
-
-    var viewportShrunk = false;
-    if (window.visualViewport) {
-      viewportShrunk = window.visualViewport.height < baseHeight * 0.78;
-    }
-
-    if (isInputFocused || viewportShrunk) {
-      document.body.classList.add("keyboard-open");
-    } else {
-      document.body.classList.remove("keyboard-open");
-      if (window.visualViewport && window.visualViewport.height > baseHeight) {
-        baseHeight = window.visualViewport.height;
-      }
-    }
+(function(){
+  var baseHeight=window.innerHeight;
+  function updateKeyboardState(){var a=document.activeElement,focus=a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT")&&a.type!=="file"&&a.type!=="checkbox"&&a.type!=="radio";var shrunk=!!(window.visualViewport&&window.visualViewport.height<baseHeight*.78);if(focus||shrunk)document.body.classList.add("keyboard-open");else{document.body.classList.remove("keyboard-open");if(window.visualViewport&&window.visualViewport.height>baseHeight)baseHeight=window.visualViewport.height}}
+  document.addEventListener("focusin",updateKeyboardState);document.addEventListener("focusout",function(){setTimeout(updateKeyboardState,120)});if(window.visualViewport)window.visualViewport.addEventListener("resize",updateKeyboardState);
+  var formWa=document.getElementById("sendWhatsAppBtn"),barWa=document.getElementById("barSendWaBtn"),bar=document.getElementById("calcBar"),status=document.getElementById("statusNote");
+  function makeButton(id,label,cls){var b=document.createElement("button");b.type="button";b.id=id;b.className=cls;b.textContent=label;return b}
+  var confirmBtn=makeButton("barConfirmSentBtn","✓ أكدت إرسال الطلب للمختبر","btn-confirm-sent");
+  if(barWa&&barWa.parentNode)barWa.parentNode.insertBefore(confirmBtn,barWa.nextSibling);
+  var pending=false,confirmed=false,fingerprint="",suppressReset=false;
+  var completedKey="ibnAlnafis_booking_completed";
+  function currentText(){var b=typeof buildWhatsAppMessage==="function"?buildWhatsAppMessage():null;return b?b.text:""}
+  function showSuccess(){
+    if(status){status.textContent="✓ تم الحجز بنجاح! وصل تأكيدك بأنك أرسلت الطلب إلى مختبر ابن النفيس. شكراً لثقتك بنا.";status.classList.add("booking-success-note");status.style.display="block"}
+    if(bar)bar.style.display="none";
+    var panel=document.getElementById("smartBasketPanel");if(panel)panel.style.display="none";
   }
-
-  document.addEventListener("focusin", updateKeyboardState);
-  document.addEventListener("focusout", function () {
-    setTimeout(updateKeyboardState, 120);
-  });
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", updateKeyboardState);
+  function showPending(){if(!pending||confirmed)return;confirmBtn.classList.add("is-visible");if(barWa)barWa.style.setProperty("display","none","important");if(status){status.textContent="إذا أرسلت الرسالة فعلاً في واتساب، اضغط زر تأكيد الإرسال أدناه.";status.classList.remove("booking-success-note")}}
+  function setConfirmed(){
+    if(!pending||confirmed)return;
+    var now=currentText();if(now&&now!==fingerprint){resetState();return}
+    confirmed=true;pending=false;
+    try{localStorage.setItem("ibnAlnafis_confirmed_order",fingerprint);localStorage.setItem(completedKey,"1");localStorage.removeItem("ibnAlnafis_pending_order")}catch(e){}
+    confirmBtn.classList.remove("is-visible");
+    if(formWa)formWa.style.setProperty("display","none","important");
+    if(barWa)barWa.style.setProperty("display","none","important");
+    // Clear all selected packages/tests through the site's own clear handler.
+    // Suppress the reset listener while doing this so the completed state remains intact.
+    suppressReset=true;var clear=document.getElementById("clearAllBtn");if(clear)clear.click();suppressReset=false;
+    showSuccess();
   }
-
-  /* ثانياً: إدارة حالة أزرار الإرسال (قبل الإرسال / بعد الإرسال / عند التعديل) */
-  var formWaBtn = document.getElementById("sendWhatsAppBtn");
-  var barWaBtn = document.getElementById("barSendWaBtn");
-  var orderSent = false;
-
-  var oldFormSent = document.getElementById("formSentLabBtn");
-  if (oldFormSent) oldFormSent.remove();
-  var oldBarSent = document.getElementById("barSentLabBtn");
-  if (oldBarSent) oldBarSent.remove();
-
-  // 1. إنشاء زر "تم الإرسال للمختبر" في النموذج (مخفي افتراضياً)
-  var formSentBtn = document.createElement("button");
-  formSentBtn.type = "button";
-  formSentBtn.id = "formSentLabBtn";
-  formSentBtn.className = "btn btn-sent-lab";
-  formSentBtn.style.flex = "2";
-  formSentBtn.style.fontSize = "1.02rem";
-  formSentBtn.disabled = true;
-  formSentBtn.textContent = "✅ تم الإرسال للمختبر";
-  if (formWaBtn && formWaBtn.parentNode) {
-    formWaBtn.parentNode.insertBefore(formSentBtn, formWaBtn.nextSibling);
+  function resetState(){pending=false;confirmed=false;fingerprint="";try{localStorage.removeItem("ibnAlnafis_pending_order");localStorage.removeItem("ibnAlnafis_confirmed_order");localStorage.removeItem(completedKey)}catch(e){}
+    confirmBtn.classList.remove("is-visible");if(bar)bar.style.display="";if(status){status.classList.remove("booking-success-note");status.textContent="";status.style.display=""}
+    [formWa,barWa].forEach(function(b){if(b){b.style.removeProperty("display");b.classList.remove("is-hidden-after-send")}});
   }
-
-  // 2. إنشاء زر "تم الإرسال للمختبر" في شريط السلة السفلي (مخفي افتراضياً)
-  var barSentBtn = document.createElement("button");
-  barSentBtn.type = "button";
-  barSentBtn.id = "barSentLabBtn";
-  barSentBtn.className = "btn btn-sent-lab";
-  barSentBtn.disabled = true;
-  barSentBtn.textContent = "✅ تم الإرسال للمختبر";
-  if (barWaBtn && barWaBtn.parentNode) {
-    barWaBtn.parentNode.insertBefore(barSentBtn, barWaBtn.nextSibling);
-  }
-
-  // دالة التحكم بحالة الأزرار (الحالة 1 والحالة 2)
-  function setSentState(sent) {
-    orderSent = sent;
-    if (formWaBtn) formWaBtn.classList.toggle("is-hidden-after-send", sent);
-    if (barWaBtn) barWaBtn.classList.toggle("is-hidden-after-send", sent);
-    formSentBtn.classList.toggle("is-sent", sent);
-    barSentBtn.classList.toggle("is-sent", sent);
-  }
-
-  // التأكد من الحالة الابتدائية عند تحميل الصفحة (زر واتساب ظاهر، تم الإرسال مخفي)
-  setSentState(false);
-
-  // الحالة 2: لحظة الضغط الفعلي على زر "إرسال للواتساب"
-  function onWhatsAppBtnClick() {
-    var nameEl = document.getElementById("patientName");
-    var hasName = nameEl && nameEl.value.trim().length > 0;
-    setTimeout(function () {
-      if (hasName) {
-        setSentState(true);
-      }
-    }, 100);
-  }
-
-  if (formWaBtn) formWaBtn.addEventListener("click", onWhatsAppBtnClick);
-  if (barWaBtn) barWaBtn.addEventListener("click", onWhatsAppBtnClick);
-
-  // الحالة 3: إذا رجع المراجع وعدّل السلة (إضافة/حذف فحص أو باقة، مسح الكل، أو تعديل البيانات)
-  document.addEventListener("click", function (e) {
-    if (!orderSent) return;
-    var actEl = e.target.closest
-      ? e.target.closest(
-          "[data-action='toggle-test'], [data-action='toggle-pkg'], .chip-remove, .remove-smart-item, #clearAllBtn, #quickAddBtn, .service-choice-btn"
-        )
-      : null;
-    if (actEl) {
-      setSentState(false);
-    }
-  });
-
-  [
-    "patientName",
-    "branchSelect",
-    "visitDate",
-    "visitTime",
-    "patientAddress",
-    "patientPhone",
-    "unlistedTestsInput",
-    "patientNotes",
-    "quickTestSelect"
-  ].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) {
-      el.addEventListener("input", function () {
-        if (orderSent) setSentState(false);
-      });
-      el.addEventListener("change", function () {
-        if (orderSent) setSentState(false);
-      });
-    }
-  });
+  function refreshVisibility(){if(confirmed||pending)return;var el=document.getElementById("selectedCount"),n=el?parseInt((el.textContent||"0").replace(/[^0-9]/g,""),10)||0:0;[formWa,barWa].forEach(function(b){if(b)b.style.setProperty("display",n>0?"":"none","important")})}
+  var countWatch=document.getElementById("selectedCount");if(countWatch&&window.MutationObserver)new MutationObserver(refreshVisibility).observe(countWatch,{childList:true,characterData:true,subtree:true});
+  window.addEventListener("lab-order-whatsapp-opened",function(e){var fp=e&&e.detail&&e.detail.fingerprint;if(!fp)return;fingerprint=fp;pending=true;confirmed=false;try{localStorage.setItem("ibnAlnafis_pending_order",fp);localStorage.removeItem("ibnAlnafis_confirmed_order");localStorage.removeItem(completedKey)}catch(err){}if(bar)bar.style.display="";if(status){status.textContent="تم فتح واتساب. بعد إرسال الرسالة والرجوع إلى الموقع، أكد الإرسال من الزر الواحد أدناه.";status.classList.remove("booking-success-note")}});
+  function onReturn(){if((document.visibilityState==="visible"||document.hasFocus())&&pending)showPending()}
+  document.addEventListener("visibilitychange",onReturn);window.addEventListener("focus",onReturn);window.addEventListener("pageshow",onReturn);
+  confirmBtn.addEventListener("click",setConfirmed);
+  try{
+    var savedDone=localStorage.getItem(completedKey)==="1",savedPending=localStorage.getItem("ibnAlnafis_pending_order")||"";
+    if(savedDone){confirmed=true;showSuccess()}
+    else if(savedPending){setTimeout(function(){var now=currentText();if(now===savedPending){fingerprint=savedPending;pending=true;if(document.hasFocus())showPending()}},500)}
+  }catch(e){}
+  document.addEventListener("click",function(e){if(suppressReset)return;var t=e.target,act=t&&t.closest?t.closest("[data-action='toggle-test'],[data-action='toggle-pkg'],.chip-remove,.remove-smart-item,#clearAllBtn,#quickAddBtn,.service-choice-btn"):null;if(act&&(pending||confirmed))resetState();if(act&&confirmed){if(bar)bar.style.display="";refreshVisibility()}});
+  ["patientName","patientGender","patientAge","branchSelect","visitDate","visitTime","patientAddress","patientPhone","unlistedTestsInput","patientNotes","quickTestSelect"].forEach(function(id){var el=document.getElementById(id);if(!el)return;["input","change"].forEach(function(evt){el.addEventListener(evt,function(){if((pending||confirmed)&&!suppressReset){resetState();if(bar)bar.style.display="";refreshVisibility()}})})});
+  var style=document.createElement("style");style.textContent=".btn-confirm-sent{display:none!important;width:100%;min-height:48px;border:2px solid #8ce4d0;border-radius:12px;background:#176b61;color:#fff;font-weight:800;padding:10px 14px;cursor:pointer}.btn-confirm-sent.is-visible{display:block!important}.booking-success-note{display:block!important;margin:14px 0;padding:16px;border:1px solid #86d9a0;border-radius:14px;background:#e8ffed;color:#126b35;font-weight:800;text-align:center;line-height:1.8}";document.head.appendChild(style);
+  refreshVisibility();
 })();
 </script>
 
