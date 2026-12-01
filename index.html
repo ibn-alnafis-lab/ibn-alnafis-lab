@@ -2427,7 +2427,7 @@ button,a,input,select,textarea{transition:all .2s ease}.btn:hover,.add-pkg-btn:h
   }
 
 /* --- Consolidated Styles --- */
-#v26-smart-guide{margin:28px auto 24px;max-width:1180px;padding:clamp(16px,3vw,28px);border-radius:24px;background:linear-gradient(135deg,#e7f7ff,#f3f9ff 45%,#e7fff8);border:1px solid #b7e4f5;box-shadow:0 12px 32px #0b56851a}
+#v26-smart-guide{margin:22px auto 24px;max-width:1180px;padding:clamp(16px,3vw,28px);border-radius:24px;background:linear-gradient(135deg,#e7f7ff,#f3f9ff 45%,#e7fff8);border:1px solid #b7e4f5;box-shadow:0 12px 32px #0b56851a}
 #v26-smart-guide .v26-head{text-align:center;margin-bottom:18px}
 #v26-smart-guide .v26-eyebrow{display:inline-block;background:#d0f2ff;color:#075985;padding:6px 13px;border-radius:999px;font-size:.83rem;font-weight:900}
 #v26-smart-guide h2{color:#10446e;margin:10px 0 8px;font-size:clamp(1.25rem,3vw,1.85rem)}
@@ -2635,6 +2635,372 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #calcBar{z-index:40}
 </style>
 
+
+<style id="custom-smart-basket-layout">
+/* تنسيق السلة السفلية المطابق للتصميم المطلوب */
+.calc-bar {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  background: linear-gradient(135deg, #0d3a53 0%, #105570 100%) !important;
+  color: #ffffff !important;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom)) !important;
+  z-index: 9999 !important;
+  border-radius: 20px 20px 0 0 !important;
+  box-shadow: 0 -6px 24px rgba(10, 42, 62, 0.25) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+.calc-inner {
+  max-width: 1160px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+}
+
+.calc-summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  font-size: 0.96rem !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  text-align: center !important;
+  line-height: 1.4 !important;
+}
+
+.calc-summary .sep {
+  color: rgba(255, 255, 255, 0.35);
+  font-weight: 400;
+}
+
+.calc-summary .total-highlight {
+  color: #34d399 !important;
+  font-weight: 900 !important;
+  font-size: 1.05rem !important;
+}
+
+.calc-actions {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+.calc-actions button {
+  min-height: 44px !important;
+  padding: 8px 6px !important;
+  border-radius: 13px !important;
+  font-size: 0.84rem !important;
+  font-weight: 800 !important;
+  border: none !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  transition: transform 0.15s ease, filter 0.15s ease !important;
+  white-space: nowrap !important;
+}
+
+.calc-actions button:active {
+  transform: scale(0.98);
+}
+
+/* زر إرسال للواتساب (الأخضر) */
+.calc-actions #barSendWaBtn {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3) !important;
+}
+
+/* زر تفاصيل السلة (الأبيض) */
+.calc-actions #smartBasketToggle {
+  background: #ffffff !important;
+  color: #0f3d56 !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* زر مسح الكل (الرمادي الداكن الشفاف) */
+.calc-actions #clearAllBtn {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* لوحة تفاصيل السلة المنبثقة */
+.smart-basket-panel {
+  display: none;
+  max-width: 1160px;
+  margin: 0 auto 10px !important;
+  padding: 14px !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  color: #133b56 !important;
+  border: 1px solid #cbd5e1 !important;
+  max-height: 44vh !important;
+  overflow-y: auto !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
+}
+
+.smart-basket-panel.open {
+  display: block !important;
+}
+
+.smart-basket-panel h3 {
+  font-size: 0.98rem !important;
+  font-weight: 900 !important;
+  color: #103c5a !important;
+  margin: 0 0 10px !important;
+}
+
+.smart-basket-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 9px 11px !important;
+  margin-bottom: 6px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  font-size: 0.85rem !important;
+}
+
+.smart-basket-row-info {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.smart-basket-row-info em {
+  display: inline-block;
+  font-style: normal;
+  font-size: 0.74rem;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 1px 7px;
+  border-radius: 6px;
+  margin-right: 4px;
+}
+
+.smart-basket-row-price {
+  font-weight: 900;
+  color: #0d6e5e;
+  white-space: nowrap;
+}
+
+.smart-basket-panel .remove-smart-item {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  border: 1px solid #fecaca !important;
+  border-radius: 8px !important;
+  padding: 4px 10px !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  flex-shrink: 0;
+}
+
+.smart-basket-warning {
+  margin: 10px 0 !important;
+  padding: 10px 12px !important;
+  background: #fffbeb !important;
+  border: 1px solid #fde68a !important;
+  color: #78350f !important;
+  border-radius: 12px !important;
+  font-size: 0.8rem !important;
+  line-height: 1.6 !important;
+}
+
+.smart-basket-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 420px) {
+  .calc-summary {
+    font-size: 0.88rem !important;
+    gap: 8px !important;
+  }
+  .calc-actions button {
+    font-size: 0.78rem !important;
+    padding: 8px 4px !important;
+  }
+}
+</style>
+
+
+<style id="v31-top-navigation-override">
+  /* حاوية علوية موحدة تجمع شريط التنقل السريع وزر اسأل دليل المختبر بصف واحد */
+  #v31-top-dock {
+    position: fixed !important;
+    top: calc(8px + env(safe-area-inset-top)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 100100 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: max-content !important;
+    max-width: calc(100vw - 12px) !important;
+    pointer-events: none !important;
+  }
+
+  #v31-top-dock > * {
+    pointer-events: auto !important;
+  }
+
+  /* تصغير شريط التنقل السريع (العروض، الباقات، التحاليل، الطلب) وضبطه بجانب الزر */
+  #v25-jump-nav {
+    position: static !important;
+    top: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    z-index: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    padding: 3px 5px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1.5px solid #93c5fd !important;
+    border-radius: 999px !important;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.13) !important;
+    backdrop-filter: blur(10px) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+    height: 36px !important;
+  }
+
+  #v25-jump-nav a {
+    color: #0f3d68 !important;
+    text-decoration: none !important;
+    font-weight: 900 !important;
+    font-size: 0.72rem !important;
+    padding: 4px 8px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+  }
+
+  #v25-jump-nav a:hover {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+  }
+
+  /* زر اسأل دليل المختبر بجانب شريط التنقل وبنفس الارتفاع */
+  #v30-launch {
+    position: static !important;
+    top: auto !important;
+    bottom: auto !important;
+    right: auto !important;
+    left: auto !important;
+    z-index: auto !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    padding: 0 12px !important;
+    height: 36px !important;
+    color: #fff !important;
+    font-family: 'Cairo', sans-serif !important;
+    font-weight: 900 !important;
+    font-size: 0.75rem !important;
+    background: linear-gradient(135deg, #075985 0%, #0a79c9 55%, #0d9488 100%) !important;
+    box-shadow: 0 5px 18px rgba(7, 89, 133, 0.3) !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  #v30-launch .v30-pulse {
+    width: 7px !important;
+    height: 7px !important;
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35) !important;
+  }
+
+  /* فتح نافذة المحادثة أسفل الشريط العلوي الموحد مباشرة */
+  #v30-panel {
+    position: fixed !important;
+    top: calc(52px + env(safe-area-inset-top)) !important;
+    bottom: auto !important;
+    right: 14px !important;
+    z-index: 100105 !important;
+    width: min(410px, calc(100vw - 24px)) !important;
+    height: min(560px, 74vh) !important;
+  }
+
+  /* تقليل المسافة العلوية للهيدر لأن الشريط والزر أصبحا في سطر واحد */
+  header {
+    padding-top: 58px !important;
+  }
+
+  @media (max-width: 700px) {
+    #v31-top-dock {
+      gap: 4px !important;
+      max-width: calc(100vw - 8px) !important;
+    }
+    #v25-jump-nav {
+      gap: 1px !important;
+      padding: 2px 4px !important;
+      height: 33px !important;
+    }
+    #v25-jump-nav a {
+      padding: 4px 6px !important;
+      font-size: 0.65rem !important;
+    }
+    #v30-launch {
+      padding: 0 9px !important;
+      height: 33px !important;
+      font-size: 0.68rem !important;
+      gap: 4px !important;
+    }
+    #v30-launch .v30-pulse {
+      width: 6px !important;
+      height: 6px !important;
+    }
+    #v30-panel {
+      top: calc(48px + env(safe-area-inset-top)) !important;
+      right: 8px !important;
+      left: 8px !important;
+      width: auto !important;
+      height: 72vh !important;
+    }
+    header {
+      padding-top: 54px !important;
+    }
+  }
+
+  @media (max-width: 375px) {
+    #v25-jump-nav a {
+      padding: 3px 5px !important;
+      font-size: 0.61rem !important;
+    }
+    #v30-launch {
+      padding: 0 8px !important;
+      font-size: 0.64rem !important;
+    }
+  }
+</style>
+
 </head>
 <body>
 
@@ -2660,8 +3026,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <a href="https://wa.me/9647747905954?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85%D8%AE%D8%AA%D8%A8%D8%B1%20%D8%A7%D8%A8%D9%86%20%D8%A7%D9%84%D9%86%D9%81%D9%8A%D8%B3%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%A3%D9%88%20%D8%A7%D9%84%D8%AD%D8%AC%D8%B2" target="_blank" rel="noopener" style="background: linear-gradient(135deg, #25d366 0%, #16a34a 100%); border-color: rgba(255,255,255,0.35); box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">💬 تواصل واتساب: 07747905954</a>
         <a href="tel:07747905954" style="background: #ffffff; color: #052c65; border-color: #ffffff;">📞 اتصال مباشر</a>
         <a href="#home-visit" style="background: rgba(13, 148, 136, 0.85); border-color: #5eead4;">🏠 حجز السحب المنزلي مجاناً</a>
-        <a href="#offers">العروض والمبادرات</a>
+        <a href="#v26-smart-guide">🧭 دليل المختبر</a>
         <a href="#packages">الباقات الصحية (15)</a>
+        <a href="#offers">العروض والمبادرات</a>
         <a href="#tests">أسعار الفحوصات (112)</a>
         <a href="#feedback-section">آراؤكم والشكاوى</a>
         <a href="#branches">الفروع والروابط</a>
@@ -2672,59 +3039,50 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <div class="container">
 
-  <!-- Offers Section -->
-  <section id="offers">
-    <div class="section-header">
-      <span class="section-pill">مبادرات وخدمات مجانية</span>
-      <h2>العروض الأسبوعية والمبادرات الإنسانية</h2>
-      <p>نلتزم دائماً بتوفير أفضل الخدمات الطبية وبأنسب الأسعار دعماً لأهلنا ومراجعينا الكرام</p>
-    </div>
-    <div class="offers-grid">
-      <div class="offer-card">
-        <span class="offer-tag">خدمة مجانية يومياً</span>
-        <h3>خدمة السحب المنزلي المجانية</h3>
-        <p>متوفرة يومياً مجاناً لكافة المراجعين والأسر في بعقوبة الجديدة وبهرز والمناطق القريبة لجميع التحاليل والباقات، حسب التاريخ والوقت الذي تختاره.</p>
-      </div>
-      <div class="offer-card">
-        <span class="offer-tag">فحص مجاني</span>
-        <h3>فحص السكر اليومي (R.B.S) مجاناً</h3>
-        <p>متوفر مجاناً داخل المختبر لجميع المراجعين في أي وقت خلال الدوام.</p>
-      </div>
-      <div class="offer-card">
-        <span class="offer-tag">عرض نهاية الأسبوع</span>
-        <h3>عرض الخميس والجمعة المميز</h3>
-        <p>تخفيضات أكثر من 50% على التحاليل يومي الخميس والجمعة، مع فحص السكر مجاناً يومياً.</p>
-      </div>
-      <div class="offer-card">
-        <span class="offer-tag">خصم 55%</span>
-        <h3>خصم الرعاية الاجتماعية (55%)</h3>
-        <p>خصم خاص بنسبة 55% لحاملي بطاقة الرعاية الاجتماعية (يُشترط إبراز البطاقة للحصول على الخصم).</p>
-      </div>
-      <div class="offer-card">
-        <span class="offer-tag">خصم 70%</span>
-        <h3>التعاون مع جمعية النقاء للأعمال الخيرية</h3>
-        <p>خصم 70% على الفحوصات المختبرية بالتعاون مع الجمعية (مخصص حصراً للعوائل المسجلة لدى الجمعية).</p>
-      </div>
-      <div class="offer-card humanitarian-offer">
-        <span class="offer-tag">مبادرة إنسانية • خصم 70%</span>
-        <h3>مبادرة الدعم الصحي للفئات المرضية</h3>
-        <p>خصم 70% على الفحوصات المختبرية دعماً للمرضى الذين يحتاجون إلى متابعة مستمرة، ويشمل:</p>
-        <ul class="humanitarian-list">
-          <li>مرضى غسيل الكلى</li>
-          <li>مرضى الثلاسيميا</li>
-          <li>مرضى أمراض الدم</li>
-          <li>مرضى الأورام السرطانية</li>
-        </ul>
-        <p class="humanitarian-note">لأن صحتكم أمانة نعتز بها، ووقوفنا إلى جانبكم جزء من رسالتنا.</p>
-        <p class="humanitarian-terms">يرجى إبراز ما يثبت الحالة المرضية للاستفادة من المبادرة. يطبق الخصم على الفحوصات المختبرية.</p>
-      </div>
-      <div class="offer-card">
-        <span class="offer-tag">مبادرة مجانية 100%</span>
-        <h3>التعاون مع فريق جيش الرحمة (مجاناً)</h3>
-        <p>تقديم التحاليل المختبرية المجانية للعوائل المتعففة والمسجلة لدى الفريق، إيماناً بأهمية التكافل الاجتماعي.</p>
-      </div>
-    </div>
-  </section>
+<!-- V26 Smart Lab Guide: symptom-to-common-test browsing helper -->
+<section id="v26-smart-guide" aria-labelledby="v26-guide-title">
+ <div class="v26-head">
+  <span class="v26-eyebrow">دليل ذكي للتصفح</span>
+  <h2 id="v26-guide-title">مو متأكد شنو الفحوصات اللي تبحث عنها؟</h2>
+  <p class="v26-intro">اختار الحالة أو الموضوع اللي تريد تستفسر عنه، ونوضح لك مجموعة فحوصات شائعة مرتبطة بيه حتى تتصفحها بسهولة. هاي مجرد معلومات عامة وليست تشخيصاً أو بديل عن استشارة الطبيب.</p>
+ </div>
+ <div id="v26-symptoms" role="group" aria-label="اختيار موضوع الاستفسار">
+  <button type="button" class="v26-symptom" data-topic="fatigue">تعب وخمول وشحوب</button>
+  <button type="button" class="v26-symptom" data-topic="hair">تساقط الشعر</button>
+  <button type="button" class="v26-symptom" data-topic="sugar">عطش وتكرار التبول</button>
+  <button type="button" class="v26-symptom" data-topic="digestive">أعراض المعدة والهضم</button>
+  <button type="button" class="v26-symptom" data-topic="joint">آلام المفاصل</button>
+  <button type="button" class="v26-symptom" data-topic="hormone">اضطراب الدورة أو الهرمونات</button>
+  <button type="button" class="v26-symptom" data-topic="fertility">تأخر الحمل</button>
+  <button type="button" class="v26-symptom" data-topic="general">فحص عام للاطمئنان</button>
+ </div>
+ <div id="v26-guide-actions"><button type="button" id="v26-show-recs">عرض الفحوصات الشائعة</button><button type="button" id="v26-reset">مسح الاختيار</button></div>
+ <div id="v26-results" aria-live="polite"><h3 id="v26-result-title"></h3><p class="v26-explain" id="v26-result-explain"></p><div id="v26-recommendations"></div><div id="v26-guide-disclaimer">الفحوصات تختلف حسب العمر، مدة الأعراض، التاريخ الصحي والأدوية. لا تسوي كل الفحوصات تلقائياً؛ الأفضل تحديد المناسب مع طبيبك.</div><div id="v26-guide-urgent">إذا كانت الأعراض شديدة أو مفاجئة، مثل ألم صدر، ضيق نفس شديد، إغماء، نزف شديد أو تدهور سريع، لا تنتظر فحوصات المختبر وراجع الطوارئ فوراً.</div></div>
+</section>
+<script id="v26-smart-guide-script">
+(function(){
+ var topics={
+  fatigue:{title:'فحوصات شائعة عند التعب والخمول',desc:'قد يناقش الطبيب فحوصات الدم ومخزون الحديد وبعض الفيتامينات والغدة بحسب الأعراض والفحص السريري.',ids:[40,41,42,7,8,54]},
+  hair:{title:'فحوصات قد تُطلب عند تساقط الشعر',desc:'تساقط الشعر له أسباب متعددة؛ قد تُقيّم بعض العناصر ومخزون الحديد والغدة الدرقية حسب الحالة.',ids:[40,41,7,8,10,54]},
+  sugar:{title:'فحوصات مرتبطة بتقييم السكر',desc:'العطش وكثرة التبول قد تكون لها أسباب مختلفة. إذا تكرر الأمر، راجع الطبيب وقد يناقش فحوصات السكر المناسبة.',ids:[6,5,74]},
+  digestive:{title:'فحوصات مرتبطة بأعراض الجهاز الهضمي',desc:'اختيار الفحص يعتمد على مكان الألم، مدته، وجود إسهال أو أعراض أخرى. قد يناقش الطبيب فحوصات البراز أو جرثومة المعدة عند الحاجة.',ids:[86,93,94]},
+  joint:{title:'فحوصات قد تُستخدم لتقييم آلام المفاصل',desc:'آلام المفاصل لها أسباب متنوعة. الفحوصات الالتهابية والروماتزمية ليست مناسبة لكل شخص وتُختار حسب تقييم الطبيب.',ids:[1,2,79,80,13]},
+  hormone:{title:'فحوصات هرمونية ممكنة حسب الحالة',desc:'توقيت بعض الهرمونات مهم؛ فحوصات الدورة تُحدد حسب يوم الدورة والأعراض، وقد تحتاج متابعة طبيب.',ids:[54,62,63,64,65,67]},
+  fertility:{title:'تقييم تأخر الحمل',desc:'تقييم تأخر الحمل يختلف للزوجين ويتطلب مراجعة مختص. هذه أسماء فحوصات متوفرة قد يناقشها الطبيب وليست قائمة إلزامية.',ids:[62,63,64,65,66,67,69,78]},
+  general:{title:'فحوصات عامة شائعة',desc:'قد تكون بعض الفحوصات الأساسية جزءاً من التقييم العام، لكن الفحص المناسب يتحدد حسب العمر وعوامل الخطورة والأعراض.',ids:[40,5,36,37,54,12]}
+ };
+ var selected=null,buttons=document.querySelectorAll('#v26-symptoms .v26-symptom'),results=document.getElementById('v26-results'),cards=document.getElementById('v26-recommendations');
+ function selectTopic(btn){selected=btn.getAttribute('data-topic');buttons.forEach(function(b){var on=b===btn;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});}
+ buttons.forEach(function(btn){btn.setAttribute('aria-pressed','false');btn.addEventListener('click',function(){selectTopic(btn);});});
+ document.getElementById('v26-show-recs').addEventListener('click',function(){if(!selected){alert('اختار أولاً الموضوع اللي تريد تستفسر عنه.');return;}var item=topics[selected];document.getElementById('v26-result-title').textContent=item.title;document.getElementById('v26-result-explain').textContent=item.desc;cards.innerHTML='';var added=0;
+ item.ids.forEach(function(id){var card=document.getElementById('test-card-'+id);if(!card)return;var ar=card.querySelector('.test-info h4'),en=card.querySelector('.test-code'),price=card.querySelector('.test-price'),time=card.querySelector('.test-time');var box=document.createElement('div');box.className='v26-test-suggestion';var title=document.createElement('strong');title.textContent=(ar?ar.textContent:'فحص')+' ('+(en?en.textContent:'')+')';var note=document.createElement('small');note.textContent='السعر: '+(price?price.textContent:'')+(time?' • '+time.textContent.replace('⏱','').trim():'');var add=document.createElement('button');add.type='button';add.className='v26-add';add.textContent='إضافة للمختارات';add.addEventListener('click',function(){var real=document.getElementById('test-btn-'+id);if(real){if(real.textContent.indexOf('✓')!==-1){add.textContent='✓ موجود بالمختارات';return;}real.click();add.textContent='✓ تمت الإضافة';}});box.appendChild(title);box.appendChild(note);box.appendChild(add);cards.appendChild(box);added++;});
+ if(!added){cards.textContent='لم نتمكن من عرض الفحوصات حالياً، يرجى استخدام البحث اليدوي.';}results.classList.add('show');results.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+ document.getElementById('v26-reset').addEventListener('click',function(){selected=null;buttons.forEach(function(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');});results.classList.remove('show');cards.innerHTML='';});
+})();
+</script>
+<!-- End V26 Smart Lab Guide -->
+
 
   <!-- Packages Section -->
   <section id="packages">
@@ -3189,49 +3547,60 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     </div>
   </section>
 
-<!-- V26 Smart Lab Guide: symptom-to-common-test browsing helper -->
-<section id="v26-smart-guide" aria-labelledby="v26-guide-title">
- <div class="v26-head">
-  <span class="v26-eyebrow">دليل ذكي للتصفح</span>
-  <h2 id="v26-guide-title">مو متأكد شنو الفحوصات اللي تبحث عنها؟</h2>
-  <p class="v26-intro">اختار الحالة أو الموضوع اللي تريد تستفسر عنه، ونوضح لك مجموعة فحوصات شائعة مرتبطة بيه حتى تتصفحها بسهولة. هاي مجرد معلومات عامة وليست تشخيصاً أو بديل عن استشارة الطبيب.</p>
- </div>
- <div id="v26-symptoms" role="group" aria-label="اختيار موضوع الاستفسار">
-  <button type="button" class="v26-symptom" data-topic="fatigue">تعب وخمول وشحوب</button>
-  <button type="button" class="v26-symptom" data-topic="hair">تساقط الشعر</button>
-  <button type="button" class="v26-symptom" data-topic="sugar">عطش وتكرار التبول</button>
-  <button type="button" class="v26-symptom" data-topic="digestive">أعراض المعدة والهضم</button>
-  <button type="button" class="v26-symptom" data-topic="joint">آلام المفاصل</button>
-  <button type="button" class="v26-symptom" data-topic="hormone">اضطراب الدورة أو الهرمونات</button>
-  <button type="button" class="v26-symptom" data-topic="fertility">تأخر الحمل</button>
-  <button type="button" class="v26-symptom" data-topic="general">فحص عام للاطمئنان</button>
- </div>
- <div id="v26-guide-actions"><button type="button" id="v26-show-recs">عرض الفحوصات الشائعة</button><button type="button" id="v26-reset">مسح الاختيار</button></div>
- <div id="v26-results" aria-live="polite"><h3 id="v26-result-title"></h3><p class="v26-explain" id="v26-result-explain"></p><div id="v26-recommendations"></div><div id="v26-guide-disclaimer">الفحوصات تختلف حسب العمر، مدة الأعراض، التاريخ الصحي والأدوية. لا تسوي كل الفحوصات تلقائياً؛ الأفضل تحديد المناسب مع طبيبك.</div><div id="v26-guide-urgent">إذا كانت الأعراض شديدة أو مفاجئة، مثل ألم صدر، ضيق نفس شديد، إغماء، نزف شديد أو تدهور سريع، لا تنتظر فحوصات المختبر وراجع الطوارئ فوراً.</div></div>
-</section>
-<script id="v26-smart-guide-script">
-(function(){
- var topics={
-  fatigue:{title:'فحوصات شائعة عند التعب والخمول',desc:'قد يناقش الطبيب فحوصات الدم ومخزون الحديد وبعض الفيتامينات والغدة بحسب الأعراض والفحص السريري.',ids:[40,41,42,7,8,54]},
-  hair:{title:'فحوصات قد تُطلب عند تساقط الشعر',desc:'تساقط الشعر له أسباب متعددة؛ قد تُقيّم بعض العناصر ومخزون الحديد والغدة الدرقية حسب الحالة.',ids:[40,41,7,8,10,54]},
-  sugar:{title:'فحوصات مرتبطة بتقييم السكر',desc:'العطش وكثرة التبول قد تكون لها أسباب مختلفة. إذا تكرر الأمر، راجع الطبيب وقد يناقش فحوصات السكر المناسبة.',ids:[6,5,74]},
-  digestive:{title:'فحوصات مرتبطة بأعراض الجهاز الهضمي',desc:'اختيار الفحص يعتمد على مكان الألم، مدته، وجود إسهال أو أعراض أخرى. قد يناقش الطبيب فحوصات البراز أو جرثومة المعدة عند الحاجة.',ids:[86,93,94]},
-  joint:{title:'فحوصات قد تُستخدم لتقييم آلام المفاصل',desc:'آلام المفاصل لها أسباب متنوعة. الفحوصات الالتهابية والروماتزمية ليست مناسبة لكل شخص وتُختار حسب تقييم الطبيب.',ids:[1,2,79,80,13]},
-  hormone:{title:'فحوصات هرمونية ممكنة حسب الحالة',desc:'توقيت بعض الهرمونات مهم؛ فحوصات الدورة تُحدد حسب يوم الدورة والأعراض، وقد تحتاج متابعة طبيب.',ids:[54,62,63,64,65,67]},
-  fertility:{title:'تقييم تأخر الحمل',desc:'تقييم تأخر الحمل يختلف للزوجين ويتطلب مراجعة مختص. هذه أسماء فحوصات متوفرة قد يناقشها الطبيب وليست قائمة إلزامية.',ids:[62,63,64,65,66,67,69,78]},
-  general:{title:'فحوصات عامة شائعة',desc:'قد تكون بعض الفحوصات الأساسية جزءاً من التقييم العام، لكن الفحص المناسب يتحدد حسب العمر وعوامل الخطورة والأعراض.',ids:[40,5,36,37,54,12]}
- };
- var selected=null,buttons=document.querySelectorAll('#v26-symptoms .v26-symptom'),results=document.getElementById('v26-results'),cards=document.getElementById('v26-recommendations');
- function selectTopic(btn){selected=btn.getAttribute('data-topic');buttons.forEach(function(b){var on=b===btn;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});}
- buttons.forEach(function(btn){btn.setAttribute('aria-pressed','false');btn.addEventListener('click',function(){selectTopic(btn);});});
- document.getElementById('v26-show-recs').addEventListener('click',function(){if(!selected){alert('اختار أولاً الموضوع اللي تريد تستفسر عنه.');return;}var item=topics[selected];document.getElementById('v26-result-title').textContent=item.title;document.getElementById('v26-result-explain').textContent=item.desc;cards.innerHTML='';var added=0;
- item.ids.forEach(function(id){var card=document.getElementById('test-card-'+id);if(!card)return;var ar=card.querySelector('.test-info h4'),en=card.querySelector('.test-code'),price=card.querySelector('.test-price'),time=card.querySelector('.test-time');var box=document.createElement('div');box.className='v26-test-suggestion';var title=document.createElement('strong');title.textContent=(ar?ar.textContent:'فحص')+' ('+(en?en.textContent:'')+')';var note=document.createElement('small');note.textContent='السعر: '+(price?price.textContent:'')+(time?' • '+time.textContent.replace('⏱','').trim():'');var add=document.createElement('button');add.type='button';add.className='v26-add';add.textContent='إضافة للمختارات';add.addEventListener('click',function(){var real=document.getElementById('test-btn-'+id);if(real){if(real.textContent.indexOf('✓')!==-1){add.textContent='✓ موجود بالمختارات';return;}real.click();add.textContent='✓ تمت الإضافة';}});box.appendChild(title);box.appendChild(note);box.appendChild(add);cards.appendChild(box);added++;});
- if(!added){cards.textContent='لم نتمكن من عرض الفحوصات حالياً، يرجى استخدام البحث اليدوي.';}results.classList.add('show');results.scrollIntoView({behavior:'smooth',block:'nearest'});
- });
- document.getElementById('v26-reset').addEventListener('click',function(){selected=null;buttons.forEach(function(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');});results.classList.remove('show');cards.innerHTML='';});
-})();
-</script>
-<!-- End V26 Smart Lab Guide -->
+
+  <!-- Offers Section -->
+  <section id="offers">
+    <div class="section-header">
+      <span class="section-pill">مبادرات وخدمات مجانية</span>
+      <h2>العروض الأسبوعية والمبادرات الإنسانية</h2>
+      <p>نلتزم دائماً بتوفير أفضل الخدمات الطبية وبأنسب الأسعار دعماً لأهلنا ومراجعينا الكرام</p>
+    </div>
+    <div class="offers-grid">
+      <div class="offer-card">
+        <span class="offer-tag">خدمة مجانية يومياً</span>
+        <h3>خدمة السحب المنزلي المجانية</h3>
+        <p>متوفرة يومياً مجاناً لكافة المراجعين والأسر في بعقوبة الجديدة وبهرز والمناطق القريبة لجميع التحاليل والباقات، حسب التاريخ والوقت الذي تختاره.</p>
+      </div>
+      <div class="offer-card">
+        <span class="offer-tag">فحص مجاني</span>
+        <h3>فحص السكر اليومي (R.B.S) مجاناً</h3>
+        <p>متوفر مجاناً داخل المختبر لجميع المراجعين في أي وقت خلال الدوام.</p>
+      </div>
+      <div class="offer-card">
+        <span class="offer-tag">عرض نهاية الأسبوع</span>
+        <h3>عرض الخميس والجمعة المميز</h3>
+        <p>تخفيضات أكثر من 50% على التحاليل يومي الخميس والجمعة، مع فحص السكر مجاناً يومياً.</p>
+      </div>
+      <div class="offer-card">
+        <span class="offer-tag">خصم 55%</span>
+        <h3>خصم الرعاية الاجتماعية (55%)</h3>
+        <p>خصم خاص بنسبة 55% لحاملي بطاقة الرعاية الاجتماعية (يُشترط إبراز البطاقة للحصول على الخصم).</p>
+      </div>
+      <div class="offer-card">
+        <span class="offer-tag">خصم 70%</span>
+        <h3>التعاون مع جمعية النقاء للأعمال الخيرية</h3>
+        <p>خصم 70% على الفحوصات المختبرية بالتعاون مع الجمعية (مخصص حصراً للعوائل المسجلة لدى الجمعية).</p>
+      </div>
+      <div class="offer-card humanitarian-offer">
+        <span class="offer-tag">مبادرة إنسانية • خصم 70%</span>
+        <h3>مبادرة الدعم الصحي للفئات المرضية</h3>
+        <p>خصم 70% على الفحوصات المختبرية دعماً للمرضى الذين يحتاجون إلى متابعة مستمرة، ويشمل:</p>
+        <ul class="humanitarian-list">
+          <li>مرضى غسيل الكلى</li>
+          <li>مرضى الثلاسيميا</li>
+          <li>مرضى أمراض الدم</li>
+          <li>مرضى الأورام السرطانية</li>
+        </ul>
+        <p class="humanitarian-note">لأن صحتكم أمانة نعتز بها، ووقوفنا إلى جانبكم جزء من رسالتنا.</p>
+        <p class="humanitarian-terms">يرجى إبراز ما يثبت الحالة المرضية للاستفادة من المبادرة. يطبق الخصم على الفحوصات المختبرية.</p>
+      </div>
+      <div class="offer-card">
+        <span class="offer-tag">مبادرة مجانية 100%</span>
+        <h3>التعاون مع فريق جيش الرحمة (مجاناً)</h3>
+        <p>تقديم التحاليل المختبرية المجانية للعوائل المتعففة والمسجلة لدى الفريق، إيماناً بأهمية التكافل الاجتماعي.</p>
+      </div>
+    </div>
+  </section>
 
 <section id="tests">
     <div class="section-header">
@@ -4764,18 +5133,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <!-- Floating Bottom Calculator Bar -->
 <div class="calc-bar" id="calcBar">
+  <div class="smart-basket-panel" id="smartBasketPanel" aria-live="polite"></div>
   <div class="calc-inner">
     <div class="calc-summary">
-      المحدد: <strong id="selectedCount">0</strong> عنصر | المجموع التقديري: <span id="selectedTotal">0</span> د.ع
+      <span>المحدد: <strong id="selectedCount">0</strong> عنصر</span>
+      <span class="sep">|</span>
+      <span>المجموع: <span class="total-highlight" id="selectedTotal">0</span> <span class="total-highlight">د.ع</span></span>
     </div>
     <div class="calc-actions">
+      <button type="button" id="barSendWaBtn">💬 إرسال للواتساب</button>
       <button type="button" class="smart-basket-toggle" id="smartBasketToggle">تفاصيل السلة</button>
       <button type="button" class="btn-clear" id="clearAllBtn">مسح الكل</button>
-      <a href="#home-visit" class="btn btn-white" style="padding: 8px 14px; font-size: 0.88rem;">📅 تحديد الموعد وإكمال البيانات</a>
-      <button type="button" id="barSendWaBtn" class="btn btn-whatsapp" style="padding: 8px 16px; font-size: 0.88rem;">📲 إرسال للواتساب</button>
     </div>
   </div>
-  <div class="smart-basket-panel" id="smartBasketPanel" aria-live="polite"></div>
 </div>
 
 <script>
@@ -4789,7 +5159,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   // Persist only selected package/test IDs (never names, phones, addresses or notes).
   var selectionStorageKey = "ibnAlnafisSelections_v1";
   function saveSelections() {
-    try { localStorage.setItem(selectionStorageKey, JSON.stringify({packages:selectedPkgIds, tests:selectedTestIds})); }
+    try {
+      var extraFields = {};
+      var persistIds = ["patientName", "branchSelect", "serviceType", "visitTime", "patientAddress", "patientPhone", "unlistedTestsInput", "patientNotes"];
+      for (var i = 0; i < persistIds.length; i++) {
+        var el = document.getElementById(persistIds[i]);
+        if (el) extraFields[persistIds[i]] = el.value || "";
+      }
+      localStorage.setItem(selectionStorageKey, JSON.stringify({
+        packages: selectedPkgIds,
+        tests: selectedTestIds,
+        fields: extraFields
+      }));
+    }
     catch(e) { /* storage unavailable: selections remain active for this page session */ }
   }
   function restoreSelections() {
@@ -4802,6 +5184,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       selectedTestIds = saved.tests.filter(function(id){ return testsData.some(function(t){return t.id===id;}); });
       selectedPkgIds.forEach(function(id){ var c=document.getElementById("pkg-card-"+id), b=document.getElementById("pkg-add-btn-"+id); if(c)c.classList.add("selected-pkg"); if(b)b.textContent="✓ مضافة للمختارات"; });
       selectedTestIds.forEach(function(id){ var c=document.getElementById("test-card-"+id), b=document.getElementById("test-btn-"+id); if(c)c.classList.add("selected"); if(b)b.textContent="✓ محدد"; });
+      if (saved.fields && typeof saved.fields === "object") {
+        Object.keys(saved.fields).forEach(function(fid) {
+          var el = document.getElementById(fid);
+          if (el && saved.fields[fid]) {
+            el.value = saved.fields[fid];
+          }
+        });
+        var sType = saved.fields.serviceType || "";
+        if (sType) {
+          var choiceBtns = document.querySelectorAll(".service-choice-btn[data-service-choice]");
+          for (var sc = 0; sc < choiceBtns.length; sc++) {
+            var active = choiceBtns[sc].getAttribute("data-service-choice") === sType;
+            choiceBtns[sc].classList.toggle("active", active);
+            choiceBtns[sc].setAttribute("aria-pressed", active ? "true" : "false");
+          }
+        }
+      }
     } catch(e) { selectedPkgIds=[]; selectedTestIds=[]; }
   }
   var attachedFiles = [];
@@ -5151,6 +5550,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       msg += "\n• مرفق صورة ورقة الفحص / الراجيتة (" + attachedFiles.length + " صورة سيتم إرسالها الآن في المحادثة)";
     }
 
+    var fastingNotes = getSelectionPrepAlerts();
+    if (fastingNotes.length > 0) {
+      msg += "\n• تنبيه التحضير: " + fastingNotes.join(" | ");
+    }
+
     if (notes) {
       msg += "\n• ملاحظات: " + notes;
     }
@@ -5159,7 +5563,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       text: msg,
       total: total,
       count: selectedPkgIds.length + selectedTestIds.length + (unlisted ? 1 : 0) + attachedFiles.length,
-      chipItems: chipItems
+      chipItems: chipItems,
+      fastingNotes: fastingNotes
     };
   }
 
@@ -5200,23 +5605,139 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     14:[7,41,8,19,20,10,18,9],
     15:[40,11,12,24,25,34,35,54,74,41,36,37,38,39,7]
   };
+  function getAllEffectiveTestIds() {
+    var set = {};
+    selectedPkgIds.forEach(function(pid) {
+      (packageTestMap[pid] || []).forEach(function(tid) { set[tid] = true; });
+    });
+    selectedTestIds.forEach(function(tid) { set[tid] = true; });
+    return Object.keys(set).map(function(k) { return parseInt(k, 10); });
+  }
+  function getSelectionPrepAlerts() {
+    var effectiveIds = getAllEffectiveTestIds();
+    var fastingTests = [];
+    var hasSemen = false;
+    var hasPsa = false;
+    var hasHpyloriStool = false;
+    for (var i = 0; i < effectiveIds.length; i++) {
+      var tid = effectiveIds[i];
+      var t = getTestById(tid);
+      if (!t) continue;
+      if ([37, 74, 75, 76].indexOf(tid) !== -1) {
+        fastingTests.push(t.ar + " (" + t.en + ")");
+      }
+      if (tid === 78) hasSemen = true;
+      if (tid === 106 || tid === 107) hasPsa = true;
+      if (tid === 86 || tid === 87) hasHpyloriStool = true;
+    }
+    var alerts = [];
+    if (fastingTests.length > 0) {
+      alerts.push("صيام 8–12 ساعة (الماء فقط مسموح) لـ: " + fastingTests.join("، "));
+    }
+    if (hasSemen) {
+      alerts.push("تحليل السائل المنوي: امتناع عن القذف 3–5 أيام قبل الفحص");
+    }
+    if (hasPsa) {
+      alerts.push("فحص البروستات (PSA): تجنب القذف وركوب الدراجة 48 ساعة قبل الفحص");
+    }
+    if (hasHpyloriStool) {
+      alerts.push("جرثومة المعدة بالخروج: يفضّل التوقف عن مضادات الحموضة والمضادات الحيوية قبل الفحص بأسبوعين بعد استشارة الطبيب");
+    }
+    return alerts;
+  }
   function getCoveredSelectedTests(){
     var covered={}; selectedPkgIds.forEach(function(pid){(packageTestMap[pid]||[]).forEach(function(tid){covered[tid]=true;});});
     return selectedTestIds.filter(function(tid){return covered[tid];});
   }
+  function removeAllCoveredSelectedTests() {
+    var covered = getCoveredSelectedTests().slice();
+    if (!covered.length) return;
+    for (var i = 0; i < covered.length; i++) {
+      var tid = covered[i];
+      var idx = selectedTestIds.indexOf(tid);
+      if (idx !== -1) selectedTestIds.splice(idx, 1);
+      var card = document.getElementById("test-card-" + tid);
+      var btn = document.getElementById("test-btn-" + tid);
+      if (card) card.classList.remove("selected");
+      if (btn) btn.textContent = "+ إضافة";
+    }
+    syncAllUI();
+  }
   function renderSmartBasket(built) {
-    var panel=document.getElementById("smartBasketPanel"); if(!panel)return;
-    var rows=[];
-    selectedPkgIds.forEach(function(id){var p=getPkgById(id);if(p)rows.push({kind:"pkg",id:id,name:p.title,price:p.price});});
-    var covered=getCoveredSelectedTests();
-    selectedTestIds.forEach(function(id){var t=getTestById(id);if(t)rows.push({kind:"test",id:id,name:t.ar+" ("+t.en+")",price:t.price===0?"مجاني":formatNum(t.price)+" د.ع",covered:covered.indexOf(id)>=0});});
-    var extras=document.getElementById("unlistedTestsInput"); if(extras&&extras.value.trim())rows.push({kind:"extra",name:"فحوصات مكتوبة: "+extras.value.trim(),price:"غير محسوبة"});
-    if(attachedFiles.length)rows.push({kind:"images",name:"صور مرفقة",price:attachedFiles.length+" صورة"});
-    var html='<h3>ملخص المختارات</h3>';
-    if(!rows.length){panel.innerHTML=html+'<p>السلة فارغة حالياً.</p>';return;}
-    rows.forEach(function(r){html+='<div class="smart-basket-row"><span>'+r.name+(r.covered?' <em>ضمن باقة مختارة</em>':'')+'</span><strong>'+r.price+'</strong>'+(r.kind==='pkg'?'<button class="remove-smart-item" data-smart-remove="pkg" data-smart-id="'+r.id+'">إزالة</button>':r.kind==='test'?'<button class="remove-smart-item" data-smart-remove="test" data-smart-id="'+r.id+'">إزالة</button>':'')+'</div>';});
-    var dup=rows.filter(function(r){return r.covered;}); html+='<div class="smart-basket-warning">'+(dup.length?' <strong>تنبيه التداخل:</strong> '+dup.length+' فحص فردي مختار أيضاً ضمن إحدى الباقات (معلّم أعلاه). لا تُحذف ولا تُخصم تلقائياً؛ اضغط إزالة بجانب الفحص إذا لا تريد طلبه منفرداً. ':'')+'الأسعار لا تُعدّل تلقائياً حتى لا نغيّر تسعيرة المختبر بدون تأكيد.</div>'; 
-    html+='<strong>المجموع التقديري: '+formatNum(built.total)+' د.ع</strong>'; panel.innerHTML=html;
+    var panel = document.getElementById("smartBasketPanel");
+    if (!panel) return;
+    var rows = [];
+
+    selectedPkgIds.forEach(function(id) {
+      var p = getPkgById(id);
+      if (p) {
+        rows.push({
+          kind: "pkg",
+          id: id,
+          name: "باقة: " + p.title + " (" + p.actualCount + " فحص)",
+          price: p.price
+        });
+      }
+    });
+
+    var covered = getCoveredSelectedTests();
+    selectedTestIds.forEach(function(id) {
+      var t = getTestById(id);
+      if (t) {
+        rows.push({
+          kind: "test",
+          id: id,
+          name: "فحص: " + t.ar + " (" + t.en + ")",
+          price: t.price === 0 ? "مجاني" : formatNum(t.price) + " د.ع",
+          covered: covered.indexOf(id) >= 0
+        });
+      }
+    });
+
+    var extras = document.getElementById("unlistedTestsInput");
+    if (extras && extras.value.trim()) {
+      rows.push({ kind: "extra", name: "فحوصات إضافية: " + extras.value.trim(), price: "يُحدد من المختبر" });
+    }
+    if (attachedFiles.length) {
+      rows.push({ kind: "images", name: "صور مرفقة", price: attachedFiles.length + " صورة" });
+    }
+
+    var html = '<h3>تفاصيل السلة والمختارات</h3>';
+    if (!rows.length) {
+      panel.innerHTML = html + '<p style="margin:4px 0 0;color:#64748b;font-size:0.85rem;">السلة فارغة حالياً. اختر باقة أو فحصاً من القائمة لإضافته.</p>';
+      return;
+    }
+
+    rows.forEach(function(r) {
+      html += '<div class="smart-basket-row">' +
+        '<div class="smart-basket-row-info">' + r.name + (r.covered ? ' <em>ضمن باقة</em>' : '') + '</div>' +
+        '<span class="smart-basket-row-price">' + r.price + '</span>' +
+        (r.kind === 'pkg'
+          ? '<button type="button" class="remove-smart-item" data-smart-remove="pkg" data-smart-id="' + r.id + '">إزالة</button>'
+          : r.kind === 'test'
+            ? '<button type="button" class="remove-smart-item" data-smart-remove="test" data-smart-id="' + r.id + '">إزالة</button>'
+            : '') +
+        '</div>';
+    });
+
+    var prepAlerts = (built && built.fastingNotes) ? built.fastingNotes : (typeof getSelectionPrepAlerts === "function" ? getSelectionPrepAlerts() : []);
+    if (prepAlerts && prepAlerts.length > 0) {
+      html += '<div class="smart-basket-warning" style="background:#eff6ff !important;border-color:#93c5fd !important;color:#1e3a8a !important;"><strong>⏰ شروط التحضير والصيام لمختاراتك:</strong><br>• ' + prepAlerts.join('<br>• ') + '</div>';
+    }
+
+    var dup = rows.filter(function(r) { return r.covered; });
+    html += '<div class="smart-basket-warning">' +
+      (dup.length
+        ? '<strong>تنبيه التداخل:</strong> ' + dup.length + ' فحص فردي مختار أيضاً ضمن إحدى الباقات (معلّم أعلاه). لا تُحذف ولا تُخصم تلقائياً؛ <button type="button" class="remove-smart-item" data-smart-clean-dup="1" style="margin-right:4px;background:#fef3c7 !important;border-color:#f59e0b !important;color:#92400e !important;">إزالة المكرر (' + dup.length + ')</button><br>'
+        : '') +
+      'الأسعار لا تُعدّل تلقائياً حتى لا نغيّر تسعيرة المختبر بدون تأكيد.</div>';
+
+    html += '<div class="smart-basket-footer">' +
+      '<strong>المجموع التقديري: ' + formatNum(built.total) + ' د.ع</strong>' +
+      '<a href="#home-visit" onclick="document.getElementById(\'smartBasketPanel\').classList.remove(\'open\'); var t=document.getElementById(\'smartBasketToggle\'); if(t) t.textContent=\'تفاصيل السلة\';" style="font-weight:800;color:#0284c7;text-decoration:none;">إكمال البيانات والموعد ↓</a>' +
+      '</div>';
+
+    panel.innerHTML = html;
   }
 
   function syncAllUI() {
@@ -5350,9 +5871,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   }
 
   function copyOrderText() {
-    var serviceEl = document.getElementById("serviceType");
-    if (!serviceEl || !serviceEl.value) { alert("يرجى اختيار طريقة الخدمة: سحب منزلي أو زيارة المختبر."); if (serviceEl) serviceEl.focus(); return; }
     var built = buildWhatsAppMessage();
+    var unlistedEl = document.getElementById("unlistedTestsInput");
+    if (built.count === 0 && !(unlistedEl && unlistedEl.value.trim()) && attachedFiles.length === 0) {
+      alert("السلة فارغة حالياً؛ يرجى اختيار فحص أو باقة أولاً لنسخ الطلب.");
+      return;
+    }
     var statusEl = document.getElementById("statusNote");
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(built.text).then(function() {
@@ -5381,8 +5905,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 
   var smartToggle=document.getElementById("smartBasketToggle");
-  if(smartToggle)smartToggle.addEventListener("click",function(){var panel=document.getElementById("smartBasketPanel");if(panel)panel.classList.toggle("open");});
-  document.addEventListener("click",function(e){var r=e.target.closest?e.target.closest("[data-smart-remove]"):null;if(!r)return;var id=parseInt(r.getAttribute("data-smart-id"),10);if(r.getAttribute("data-smart-remove")==="pkg")togglePackage(id);else toggleTest(id);});
+  if(smartToggle)smartToggle.addEventListener("click",function(){var panel=document.getElementById("smartBasketPanel");if(panel){panel.classList.toggle("open");this.textContent=panel.classList.contains("open")?"إخفاء التفاصيل":"تفاصيل السلة";}});
+  document.addEventListener("click",function(e){
+    var cleanBtn = e.target.closest ? e.target.closest("[data-smart-clean-dup]") : null;
+    if (cleanBtn) { removeAllCoveredSelectedTests(); return; }
+    var clearAllSmart = e.target.closest ? e.target.closest("[data-smart-clear-all]") : null;
+    if (clearAllSmart) { clearAllSelected(); return; }
+    var r=e.target.closest?e.target.closest("[data-smart-remove]"):null;
+    if(!r)return;
+    var id=parseInt(r.getAttribute("data-smart-id"),10);
+    if(r.getAttribute("data-smart-remove")==="pkg")togglePackage(id);else toggleTest(id);
+  });
 
   // Event Delegation for cards & filters
   document.addEventListener("click", function(e) {
@@ -5469,8 +6002,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   for (var k = 0; k < inputs.length; k++) {
     var el = document.getElementById(inputs[k]);
     if (el) {
-      el.addEventListener("input", refreshPreview);
-      el.addEventListener("change", refreshPreview);
+      el.addEventListener("input", function() { saveSelections(); renderSmartBasket(buildWhatsAppMessage()); refreshPreview(); });
+      el.addEventListener("change", function() { saveSelections(); renderSmartBasket(buildWhatsAppMessage()); refreshPreview(); });
     }
   }
 
@@ -7747,5 +8280,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 if ('serviceWorker' in navigator && location.protocol.indexOf('http')===0) { window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); }); }
 </script>
 
+
+<script id="v31-dock-sync">
+(function() {
+  function syncTopDock() {
+    var nav = document.getElementById('v25-jump-nav');
+    var launch = document.getElementById('v30-launch');
+    if (!nav || !launch) return;
+    var dock = document.getElementById('v31-top-dock');
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.id = 'v31-top-dock';
+      document.body.appendChild(dock);
+    }
+    if (nav.parentNode !== dock) dock.appendChild(nav);
+    if (launch.parentNode !== dock) dock.appendChild(launch);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncTopDock);
+  } else {
+    syncTopDock();
+  }
+  window.addEventListener('load', syncTopDock);
+})();
+</script>
 </body>
 </html>
