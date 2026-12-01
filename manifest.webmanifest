@@ -1,0 +1,12 @@
+{
+  "name": "مختبر ابن النفيس",
+  "short_name": "ابن النفيس",
+  "description": "موقع مختبر ابن النفيس للمراجعين",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0a58ca",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
