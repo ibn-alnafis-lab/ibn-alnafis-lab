@@ -1,7 +1,7 @@
-const CACHE = 'ibn-alnafis-smart-v1';
+const CACHE = 'ibn-alnafis-smart-v3-emerald';
 const SCOPE = new URL(self.registration.scope);
 const HOME = new URL('index.html', SCOPE).href;
-const PUBLIC = new Set(['index.html','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png'].map(x=>new URL(x,SCOPE).href));
+const PUBLIC = new Set(['index.html','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','icon-maskable.png'].map(x=>new URL(x,SCOPE).href));
 function safe(response){return response.ok && response.type==='basic' && !response.redirected && !/\b(no-store|private)\b/i.test(response.headers.get('Cache-Control')||'');}
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const response=await fetch(HOME,{cache:'reload'});
