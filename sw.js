@@ -1,4 +1,4 @@
-const CACHE = 'ibn-alnafis-secure-v2';
+const CACHE = 'ibn-alnafis-smart-v1';
 const SCOPE = new URL(self.registration.scope);
 const HOME = new URL('index.html', SCOPE).href;
 const PUBLIC = new Set(['index.html','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png'].map(x=>new URL(x,SCOPE).href));
@@ -21,7 +21,16 @@ self.addEventListener('fetch',event=>{
  if(r.mode==='navigate'&&!homeNav)return;
  event.respondWith((async()=>{
  const cache=await caches.open(CACHE),key=homeNav?HOME:u.href;
- try{const response=await fetch(r,{cache:'no-cache'});if(safe(response)){try{await cache.put(key,response.clone());}catch(e){}}return response;}
- catch(e){return (await cache.match(key))||Response.error();}
+ try{const response=await fetch(r,{cache:'no-cache'});if(safe(response)){try{await cache.put(key,response.clone());}catch(e){}}return homeNav ? await stamp(response) : response;}
+ catch(e){const saved=await cache.match(key);return saved ? (homeNav ? await stamp(saved) : saved) : Response.error();}
  })());
 });
+
+async function stamp(response){
+ if(!response.ok || !/text\/html/i.test(response.headers.get('Content-Type')||''))return response;
+ const html=await response.clone().text();
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(html));
+ const hash=Array.from(new Uint8Array(bytes)).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const headers=new Headers(response.headers);for(const k of ['content-length','content-encoding','etag'])headers.delete(k);
+ return new Response(html.replace(/<head(?:\s[^>]*)?>/i,m=>m+'<meta name="lab-source-hash" content="'+hash+'">'),{status:response.status,headers});
+}
