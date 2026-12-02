@@ -1,12 +1,26 @@
 {
-  "name": "مختبر ابن النفيس",
+  "id": "./",
+  "name": "مختبر ابن النفيس للتحليلات المرضية",
   "short_name": "ابن النفيس",
-  "description": "موقع مختبر ابن النفيس للمراجعين",
-  "start_url": "./",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#0a58ca",
-  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "theme_color": "#086b60",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
