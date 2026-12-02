@@ -1,4 +1,4 @@
-const CACHE = 'ibn-alnafis-smart-v4-emerald';
+const CACHE = 'ibn-alnafis-smart-v6-emerald';
 const SCOPE = new URL(self.registration.scope);
 const HOME = new URL('index.html', SCOPE).href;
 const PUBLIC = new Set(['index.html','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','icon-maskable.png'].map(x=>new URL(x,SCOPE).href));
