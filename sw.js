@@ -1,33 +1,27 @@
-const CACHE = 'ibn-alnafis-auto-v1';
-const HOME = new URL('./index.html', self.registration.scope).href;
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    const response = await fetch(HOME, {cache:'reload'});
-    if (!response.ok) throw new Error('Offline page unavailable');
-    await cache.put(HOME, response);
-    await self.skipWaiting();
-  })());
-});
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    try {
-      const response = await fetch(request, {cache:'no-cache'});
-      if (response.ok) {
-        await cache.put(request, response.clone());
-        if (request.mode === 'navigate' && (url.pathname === new URL(self.registration.scope).pathname || url.pathname === new URL(HOME).pathname)) await cache.put(HOME, response.clone());
-      }
-      return response;
-    } catch (error) {
-      const saved = await cache.match(request);
-      if (saved) return saved;
-      if (request.mode === 'navigate') return (await cache.match(HOME)) || Response.error();
-      return Response.error();
-    }
-  })());
+const CACHE = 'ibn-alnafis-secure-v2';
+const SCOPE = new URL(self.registration.scope);
+const HOME = new URL('index.html', SCOPE).href;
+const PUBLIC = new Set(['index.html','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png'].map(x=>new URL(x,SCOPE).href));
+function safe(response){return response.ok && response.type==='basic' && !response.redirected && !/\b(no-store|private)\b/i.test(response.headers.get('Cache-Control')||'');}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const response=await fetch(HOME,{cache:'reload'});
+ if(!safe(response))throw Error('Offline page unavailable');
+ await (await caches.open(CACHE)).put(HOME,response);
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key!==CACHE && key.startsWith('ibn-alnafis-'))await caches.delete(key);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+ const r=event.request,u=new URL(r.url);
+ if(r.method!=='GET'||u.origin!==SCOPE.origin||u.search||r.headers.has('Authorization')||r.headers.has('Range'))return;
+ const homeNav=r.mode==='navigate'&&(u.href===SCOPE.href||u.href===HOME);
+ if(!homeNav && !PUBLIC.has(u.href))return;
+ if(r.mode==='navigate'&&!homeNav)return;
+ event.respondWith((async()=>{
+ const cache=await caches.open(CACHE),key=homeNav?HOME:u.href;
+ try{const response=await fetch(r,{cache:'no-cache'});if(safe(response)){try{await cache.put(key,response.clone());}catch(e){}}return response;}
+ catch(e){return (await cache.match(key))||Response.error();}
+ })());
 });
