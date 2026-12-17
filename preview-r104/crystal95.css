@@ -1,0 +1,25 @@
+@media screen { :root{--primary:#086b83!important;--primary-dark:#073c59!important;--primary-light:#eaf5fa!important;--secondary:#087f82!important;--secondary-dark:#075c65!important;--secondary-light:#dcf5f4!important;--accent:#d9b66b!important;--bg:#eef7fa!important;--text:#14394b!important;--border:#c9e0e7!important} body{background-color:#eef7fa;background-image:radial-gradient(ellipse at 10% 0%,#d3f0f1,transparent 48%),radial-gradient(ellipse at 95% 10%,#e1eef8,transparent 48%);color:#14394b} :focus-visible{outline:3px solid #087f82;outline-offset:3px} @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}} }
+@media screen{header{background:linear-gradient(125deg,#073c59,#086b83,#087f82);padding:20px max(18px,calc((100vw - 1180px)/2));box-shadow:0 8px 28px #073c5926}header img{width:64px;box-shadow:0 4px 12px #002c3e66}main{max-width:1180px;padding:clamp(12px,3vw,28px)}section,article{border:1px solid #c9e0e7;border-radius:20px;box-shadow:0 7px 24px #073c5910,inset 0 1px 0 white;padding:clamp(14px,2vw,24px)}#login{max-width:470px;margin:clamp(25px,8vh,90px) auto}button{background:linear-gradient(145deg,#086b83,#075c65);border-color:#086b83;border-radius:12px;min-height:44px;box-shadow:0 3px 8px #073c591c}button.secondary{background:#e4f4f5;color:#075c65}button.danger{background:#fff0ef;color:#a12929}input,select,textarea{border-color:#b7d3dc}nav{gap:10px}nav button{min-width:110px}#savebar,#status{background:#eef7fa}#noticeBox{border-color:#086b83} .price{color:#075c65} @media(max-width:480px){header{padding:14px}header img{width:48px}.toolbar{flex-wrap:wrap}.toolbar input{flex:1 1 160px}.item{flex-wrap:wrap}}}
+#login input{min-height:48px}#login button{width:100%;margin-top:8px}#savebar{z-index:4;border-top:1px solid #c9e0e7}#tabs button{min-height:48px}
+
+@media screen {
+#tabs button{border:1px solid #a9d4df;background:linear-gradient(145deg,#fff,#e1f4f4);color:#073c59;box-shadow:0 4px 10px #073c591a}
+#tabs button:is(.active,[aria-selected=true]){background:linear-gradient(135deg,#073c59,#087f82);color:white}
+#login{border-top:4px solid #08aaa9;background:linear-gradient(145deg,#fff,#f0fafb)}
+button:not(:disabled):active{box-shadow:inset 0 2px 5px #073c5930}
+#list article{border-inline-start:3px solid #08aaa9}
+@media(max-width:480px){#tabs button{flex:1 1 44%}}
+}
+
+@media screen {
+body{background:radial-gradient(ellipse at top left,#ccebed,transparent 50%),#eef7fa;color:#14394b}
+header{padding:20px clamp(18px,4vw,48px);background:linear-gradient(120deg,#073c59,#086b83,#087f82);box-shadow:0 8px 30px #073c5922}header img{width:58px}header b{font-size:1.25rem}
+main{max-width:1440px;padding:clamp(12px,3vw,32px)}
+#login{max-width:460px;margin:clamp(24px,8vh,90px) auto;padding:32px;border-radius:28px;box-shadow:0 20px 60px #073c5920}#login form button{width:100%;min-height:48px}
+#panel:not([hidden]){display:grid;gap:16px;align-items:start}#panel section,#list article{margin:0;border-radius:20px;padding:20px;box-shadow:0 5px 18px #073c590c}
+#tabs{padding:14px;background:#fff;border:1px solid #c9e0e7;border-radius:22px;gap:10px}#tabs button{min-height:48px;text-align:start;padding:12px 16px;border-radius:14px}
+#panel .toolbar{margin:0;padding:14px;background:#fff;border-radius:18px;border:1px solid #c9e0e7}#list{display:grid;gap:12px}#savebar{border-radius:16px;padding:12px;background:#eaf5fa;box-shadow:0 -4px 20px #073c5910}
+@media(min-width:900px){#panel:not([hidden]){grid-template-columns:240px minmax(0,1fr)}#tabs{grid-column:1;grid-row:1/span 5;position:sticky;top:18px;display:flex;flex-direction:column}#tabs button{flex:auto;width:100%}#panel>section,#panel>.toolbar,#list,#savebar{grid-column:2}#list{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+}
+
+@media screen{.nafis-crystal-icon{width:1.35em;height:1.35em;vertical-align:middle;flex-shrink:0;filter:drop-shadow(0 2px 1px #073c5929)}.patient-step-icon,.service-choice-icon,.lab-display-icon,.aqua-navicon,.nav-icon{background:linear-gradient(145deg,#fff 0%,#d9f3f5 48%,#9acdd6 100%)!important;color:#07566b!important;border:1px solid #a6cfd8;box-shadow:inset 0 1px 2px white,0 3px 7px #073c5926!important}.patient-step-icon svg,.service-choice-icon svg,.aqua-navicon svg,.nav-icon svg{filter:drop-shadow(0 2px 1px #073c5929)}button>.nafis-crystal-icon{margin-inline-end:.45em}button:focus-visible,a:focus-visible{outline:2px solid #08aaa9;outline-offset:3px}}
