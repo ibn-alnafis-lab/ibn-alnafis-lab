@@ -1,0 +1,1 @@
+if(window.labCloud?.lab_offers)document.getElementById('weekly-config').textContent=JSON.stringify(window.labCloud.lab_offers);
