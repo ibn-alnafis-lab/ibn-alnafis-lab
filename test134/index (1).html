@@ -1,0 +1,94 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://bzenawclqdzvrvabhxyu.supabase.co; script-src 'sha256-0yvzgylKfCjFyUp/OUz9aXclygodeAES3Kn9IwlF46I='; style-src 'sha256-kLPJwjZ/F7wfhoQYBZVCjTIxsrVysmLLXcjKbmFZhqI='; base-uri 'none'; form-action 'none'">
+<title>ابن النفيس | نتائج عضويتي</title><style>*{box-sizing:border-box}body{margin:0;background:#ecf6f4;color:#163541;font:16px/1.7 Tahoma,Arial,sans-serif}main{max-width:610px;margin:auto;padding:16px}header{background:linear-gradient(115deg,#094956,#087965);border-radius:20px;color:white;padding:24px;border-bottom:4px solid #cba462}h1,h2,p{margin:6px 0}h1{font-size:26px}h2{font-size:18px}
+form,article,#ticket,#list section{background:white;border:1px solid #d4e7e3;margin-top:16px;border-radius:16px;padding:18px;box-shadow:0 5px 14px #18464008}label,input,output{display:block}label{margin-top:12px}input,button{font:inherit;border-radius:10px;padding:10px 12px}input{width:100%;border:1px solid #aecbc7}button{background:#086754;color:white;border:0;cursor:pointer;font-weight:bold;margin:6px 0}form button{width:100%;margin-top:20px}nav{display:flex;gap:6px;flex-wrap:wrap}#exit{margin-right:auto;color:#89354a;background:white}#notice{font-weight:bold;color:#165258}footer{font-size:13px;color:#45616a;margin:18px 0}output{overflow-wrap:anywhere;font:16px monospace;padding:8px}article div{padding:10px;border-top:1px solid #cde3df;overflow-wrap:anywhere}article strong{display:block;color:#08574e}button:disabled{opacity:.6}
+</style></head>
+<body><main><header><small>مختبر ابن النفيس　•　اختبار معزول</small><h1>نتائج عضويتي</h1></header>
+<form id="login"><h2>تسجيل دخول العضو</h2>
+<label id="keylabel">مفتاح المشروع العام<input id="key" dir="ltr" placeholder="sb_publishable_…" autocomplete="off"></label>
+<label>بريد حساب العضوية التجريبي<input id="email" dir="ltr" type="email" required autocomplete="username"></label>
+<label>كلمة المرور<input id="pass" dir="ltr" type="password" required autocomplete="current-password"></label>
+<button>دخول</button></form>
+<p id="notice" role="status"></p>
+<section id="account" hidden><nav><button id="reload">تحديث</button><button id="pair">رمز الربط</button><button id="exit">خروج</button></nav>
+<div id="ticket" hidden><p>سلّم الرمز لموظف المختبر بعد التحقق من هويتك. صالح لعشر دقائق ولأول ربط بالفرع فقط.</p><output id="code" dir="ltr"></output><button id="copy">نسخ الرمز</button></div>
+<div id="list"></div><article id="report" hidden></article></section>
+<footer>للتجربة ببيانات وهمية فقط. لا تشارك كلمة المرور أو صورة نتيجتك.</footer></main><script>(()=>{
+'use strict';
+const base='https://bzenawclqdzvrvabhxyu.supabase.co',preset='sb_publishable_g6fjzq1GhgdQIgdtGVrY8g_8weUaEkq',q=s=>document.getElementById(s);
+const node=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n};
+let key='',token='',epoch=0,serial=0,open='',expires=0,hideCode;
+if(preset){q('key').value=preset;q('keylabel').hidden=true}
+const msg=t=>q('notice').textContent=t;
+const clear=()=>{q('report').replaceChildren();q('report').hidden=true;open=''};
+function reset(){
+ epoch++;serial++;clear();token='';q('list').replaceChildren();q('account').hidden=true;q('login').hidden=false;
+ q('code').textContent='';q('ticket').hidden=true;q('pass').value='';clearTimeout(hideCode);msg('')
+}
+async function post(path,data,auth=token){
+ const r=await fetch(base+path,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify(data),redirect:'error',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error(String(r.status));return r.status===204?null:r.json()
+}
+const rpc=(name,data={})=>post('/rest/v1/rpc/r134_'+name,data);
+function failed(g,e){
+ if(g!==epoch)return;
+ if(e.message==='401'){reset();msg('انتهت الجلسة. سجّل الدخول من جديد.');return}
+ clear();q('list').replaceChildren();msg('تعذر جلب النتائج. تحقق من الاتصال والحساب ثم حدّث الصفحة.')
+}
+const label=r=>(r.branch==='baquba'?'بعقوبة':'بهرز')+' · زيارة '+r.visit;
+async function view(id){
+ const g=epoch,n=++serial;clear();
+ try{
+  const rows=await rpc('inbox',{p_open:id});if(g!==epoch||n!==serial)return;
+  const r=rows[0];if(!r||r.event!==id||!Array.isArray(r.lines))throw Error();
+  const a=q('report');a.append(node('h2',label(r)));
+  for(const line of r.lines){
+   const d=node('div','');d.dir='auto';
+   d.append(node('strong',line.name),node('span',[line.result,line.unit,line.flag].filter(x=>x!=null&&x!=='').join(' ')),node('p','المرجع '+(line.ref||'—')));a.append(d)
+  }
+  a.hidden=false;open=id;a.scrollIntoView({block:'start'});refresh()
+ }catch(e){if(n===serial)failed(g,e)}
+}
+async function refresh(){
+ if(!token)return;
+ const g=epoch,n=++serial;
+ try{
+  const rows=await rpc('inbox');if(g!==epoch||n!==serial)return;
+  if(!Array.isArray(rows))throw Error();
+  if(open&&!rows.some(x=>x.event===open))clear();
+  const count=rows.filter(x=>x.unread).length;msg(count?'نتائج جديدة ('+count+')':rows.length?'نتائج الزيارات':'لا توجد نتائج متاحة');
+  q('list').replaceChildren();
+  for(const r of rows){
+   const card=node('section',''),b=node('button',r.unread?'فتح النتيجة الجديدة':'عرض النتيجة');b.onclick=()=>view(r.event);
+   card.append(node('h2',label(r)),node('small',r.date),node('br',''),b);q('list').append(card)
+  }
+ }catch(e){if(n===serial)failed(g,e)}
+}
+q('login').onsubmit=async e=>{
+ e.preventDefault();const g=++epoch;key=q('key').value.trim();
+ if(!/^sb_publishable_[A-Za-z0-9_-]{15,200}$/.test(key)){msg('تحقق من المفتاح العام لمشروع الاختبار');return}
+ const password=q('pass').value;q('pass').value='';msg('جارٍ تسجيل الدخول…');
+ try{
+  const d=await post('/auth/v1/token?grant_type=password',{email:q('email').value.trim(),password},'');if(g!==epoch)return;
+  if(!d.access_token||!d.user?.id)throw Error();
+  token=d.access_token;expires=Date.now()+1000*Math.min(3600,Number(d.expires_in)||900);
+  q('login').hidden=true;q('account').hidden=false;await refresh()
+ }catch{if(g===epoch)msg('تعذر تسجيل الدخول. تحقق من حساب الاختبار والاتصال.')}
+};
+q('pair').onclick=async()=>{
+ const g=epoch;q('pair').disabled=true;q('ticket').hidden=true;
+ try{const t=await rpc('ticket');if(g!==epoch)return;if(typeof t!=='string'||t.length!==36)throw Error();
+ q('code').textContent=t;q('ticket').hidden=false;clearTimeout(hideCode);
+ hideCode=setTimeout(()=>{q('ticket').hidden=true;q('code').textContent=''},600000)
+ }catch{if(g===epoch)msg('تحقق من وجود عضوية فعالة مرتبطة بهذا الحساب.')}finally{q('pair').disabled=false}
+};
+q('copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('code').textContent);msg('نُسخ الرمز')}catch{msg('حدد الرمز وانسخه يدوياً')}};
+q('reload').onclick=refresh;
+q('exit').onclick=()=>{const old=token;reset();q('email').value='';post('/auth/v1/logout?scope=local',{},old).catch(()=>{})};
+addEventListener('pagehide',reset);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){serial++;clear();q('list').replaceChildren();q('ticket').hidden=true;msg('')}else refresh()});
+setInterval(()=>{if(token&&Date.now()>expires)reset();else if(!document.hidden)refresh()},15000)
+})();
+</script></body></html>
