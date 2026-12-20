@@ -1,15 +1,14 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://bzenawclqdzvrvabhxyu.supabase.co; script-src 'sha256-0yvzgylKfCjFyUp/OUz9aXclygodeAES3Kn9IwlF46I='; style-src 'sha256-kLPJwjZ/F7wfhoQYBZVCjTIxsrVysmLLXcjKbmFZhqI='; base-uri 'none'; form-action 'none'">
-<title>ابن النفيس | نتائج عضويتي</title><style>*{box-sizing:border-box}body{margin:0;background:#ecf6f4;color:#163541;font:16px/1.7 Tahoma,Arial,sans-serif}main{max-width:610px;margin:auto;padding:16px}header{background:linear-gradient(115deg,#094956,#087965);border-radius:20px;color:white;padding:24px;border-bottom:4px solid #cba462}h1,h2,p{margin:6px 0}h1{font-size:26px}h2{font-size:18px}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://bzenawclqdzvrvabhxyu.supabase.co; script-src 'sha256-flz0aRlSnuoAjzqsyWpRskMACD2Of+58aWMXROJHRcw='; style-src 'sha256-NvosFDMkmN5H0mz4/yjuduMRkFlYNG0S8o1GNKmzRkQ='; base-uri 'none'; form-action 'none'">
+<title>ابن النفيس | نتائج عضويتي</title><style>[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#ecf6f4;color:#163541;font:16px/1.7 Tahoma,Arial,sans-serif}main{max-width:610px;margin:auto;padding:16px}header{background:linear-gradient(115deg,#094956,#087965);border-radius:20px;color:white;padding:24px;border-bottom:4px solid #cba462}h1,h2,p{margin:6px 0}h1{font-size:26px}h2{font-size:18px}
 form,article,#ticket,#list section{background:white;border:1px solid #d4e7e3;margin-top:16px;border-radius:16px;padding:18px;box-shadow:0 5px 14px #18464008}label,input,output{display:block}label{margin-top:12px}input,button{font:inherit;border-radius:10px;padding:10px 12px}input{width:100%;border:1px solid #aecbc7}button{background:#086754;color:white;border:0;cursor:pointer;font-weight:bold;margin:6px 0}form button{width:100%;margin-top:20px}nav{display:flex;gap:6px;flex-wrap:wrap}#exit{margin-right:auto;color:#89354a;background:white}#notice{font-weight:bold;color:#165258}footer{font-size:13px;color:#45616a;margin:18px 0}output{overflow-wrap:anywhere;font:16px monospace;padding:8px}article div{padding:10px;border-top:1px solid #cde3df;overflow-wrap:anywhere}article strong{display:block;color:#08574e}button:disabled{opacity:.6}
 </style></head>
-<body><main><header><small>مختبر ابن النفيس　•　اختبار معزول</small><h1>نتائج عضويتي</h1></header>
+<body><main><header><small>مختبر ابن النفيس　•　اختبار العضوية R135</small><h1>نتائج عضويتي</h1></header>
 <form id="login"><h2>تسجيل دخول العضو</h2>
-<label id="keylabel">مفتاح المشروع العام<input id="key" dir="ltr" placeholder="sb_publishable_…" autocomplete="off"></label>
-<label>بريد حساب العضوية التجريبي<input id="email" dir="ltr" type="email" required autocomplete="username"></label>
-<label>كلمة المرور<input id="pass" dir="ltr" type="password" required autocomplete="current-password"></label>
+<label>رقم بطاقة العضوية<input id="card" dir="ltr" placeholder="IN-…" required maxlength="24" autocomplete="username"></label>
+<label>كلمة مرور البطاقة<input id="pass" dir="ltr" type="password" required autocomplete="current-password"></label>
 <button>دخول</button></form>
 <p id="notice" role="status"></p>
 <section id="account" hidden><nav><button id="reload">تحديث</button><button id="pair">رمز الربط</button><button id="exit">خروج</button></nav>
@@ -19,17 +18,17 @@ form,article,#ticket,#list section{background:white;border:1px solid #d4e7e3;mar
 'use strict';
 const base='https://bzenawclqdzvrvabhxyu.supabase.co',preset='sb_publishable_g6fjzq1GhgdQIgdtGVrY8g_8weUaEkq',q=s=>document.getElementById(s);
 const node=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n};
-let key='',token='',epoch=0,serial=0,open='',expires=0,hideCode;
-if(preset){q('key').value=preset;q('keylabel').hidden=true}
+const key=preset;let token='',epoch=0,serial=0,open='',expires=0,hideCode;
+let guest='',guestUntil=0;
 const msg=t=>q('notice').textContent=t;
 const clear=()=>{q('report').replaceChildren();q('report').hidden=true;open=''};
 function reset(){
- epoch++;serial++;clear();token='';q('list').replaceChildren();q('account').hidden=true;q('login').hidden=false;
+ epoch++;serial++;guest='';clear();token='';q('list').replaceChildren();q('account').hidden=true;q('login').hidden=false;
  q('code').textContent='';q('ticket').hidden=true;q('pass').value='';clearTimeout(hideCode);msg('')
 }
 async function post(path,data,auth=token){
  const r=await fetch(base+path,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify(data),redirect:'error',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
- if(!r.ok)throw Error(String(r.status));return r.status===204?null:r.json()
+ if(!r.ok)throw Error(String(r.status));const text=await r.text();return text?JSON.parse(text):null
 }
 const rpc=(name,data={})=>post('/rest/v1/rpc/r134_'+name,data);
 function failed(g,e){
@@ -66,16 +65,39 @@ async function refresh(){
   }
  }catch(e){if(n===serial)failed(g,e)}
 }
+
+const digits=s=>s.replace(/[٠-٩۰-۹]/g,x=>String(x.charCodeAt(0)-(x<'۰'?1632:1776)));
 q('login').onsubmit=async e=>{
- e.preventDefault();const g=++epoch;key=q('key').value.trim();
- if(!/^sb_publishable_[A-Za-z0-9_-]{15,200}$/.test(key)){msg('تحقق من المفتاح العام لمشروع الاختبار');return}
- const password=q('pass').value;q('pass').value='';msg('جارٍ تسجيل الدخول…');
+ e.preventDefault();
+ const button=q('login').querySelector('button');
+ if(button.disabled)return;
+ const card=digits(q('card').value.trim()).toUpperCase().replace(/^IN-/,'').replace(/^(2016)-(\d{6})$/,'$1$2');
+ if(!/^[1-9][0-9]{0,11}$/.test(card)){msg('تحقق من رقم البطاقة المطبوع.');return}
+ const password=q('pass').value;q('pass').value='';
+ const g=++epoch;button.disabled=true;msg('جارٍ التحقق من البطاقة…');
+ let step=1;
  try{
-  const d=await post('/auth/v1/token?grant_type=password',{email:q('email').value.trim(),password},'');if(g!==epoch)return;
-  if(!d.access_token||!d.user?.id)throw Error();
-  token=d.access_token;expires=Date.now()+1000*Math.min(3600,Number(d.expires_in)||900);
+  if(!guest||guestUntil<Date.now()){
+   const session=await post('/auth/v1/signup',{data:{}},'');
+   if(g!==epoch)return;
+   if(!session?.access_token||!session.user?.id||session.user.is_anonymous!==true)throw Error();
+   guest=session.access_token;guestUntil=Date.now()+1000*Math.min(3600,Number(session.expires_in)||900)
+  }
+  step=2;
+  const login=await post('/rest/v1/rpc/v2_personal_login',{p_card:'IN-'+card,p_password:password},guest);
+  if(g!==epoch)return;
+  if(login===false||login?.ok===false||login?.success===false)throw Error();
+  step=3;
+  const matched=await post('/rest/v1/rpc/r135_resume',{p_card:Number(card)},guest);
+  if(g!==epoch)return;
+  if(matched!==true)throw Error();
+  token=guest;guest='';expires=guestUntil;
   q('login').hidden=true;q('account').hidden=false;await refresh()
- }catch{if(g===epoch)msg('تعذر تسجيل الدخول. تحقق من حساب الاختبار والاتصال.')}
+ }catch(err){
+  if(g!==epoch)return;
+  if(err.message==='401'||step===3)guest='';
+  msg(err.message==='429'?'محاولات كثيرة. انتظر قبل إعادة المحاولة.':step===1?'تعذر إنشاء جلسة اختبار. راجع إعداد الدخول المجهول والاتصال.':step===3&&err.message==='404'?'يلزم تثبيت تحديث R135 في مشروع الاختبار.':'تعذّر التحقق من البطاقة وكلمة المرور أو مطابقة العضوية.')
+ }finally{button.disabled=false}
 };
 q('pair').onclick=async()=>{
  const g=epoch;q('pair').disabled=true;q('ticket').hidden=true;
@@ -86,7 +108,7 @@ q('pair').onclick=async()=>{
 };
 q('copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('code').textContent);msg('نُسخ الرمز')}catch{msg('حدد الرمز وانسخه يدوياً')}};
 q('reload').onclick=refresh;
-q('exit').onclick=()=>{const old=token;reset();q('email').value='';post('/auth/v1/logout?scope=local',{},old).catch(()=>{})};
+q('exit').onclick=()=>{const old=token;reset();q('card').value='';post('/auth/v1/logout?scope=local',{},old).catch(()=>{})};
 addEventListener('pagehide',reset);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){serial++;clear();q('list').replaceChildren();q('ticket').hidden=true;msg('')}else refresh()});
 setInterval(()=>{if(token&&Date.now()>expires)reset();else if(!document.hidden)refresh()},15000)
